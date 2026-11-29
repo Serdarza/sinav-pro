@@ -1,7 +1,7 @@
 name: Güncel Olaylar (otomatik araştırma)
 
 # Her pazartesi 09:00 (TSİ) kendiliğinden çalışır; Actions sekmesinden elle de başlatılabilir.
-# Ek anahtar gerekmez: haberler Google Haberler RSS'ten toplanır, metin GitHub Models ile yazılır (GITHUB_TOKEN).
+# Ek anahtar gerekmez: MSB, SSB ve savunma sanayii haber sitelerinden (Google Haberler + site RSS) Türk savunma sanayii haberleri derlenir.
 on:
   schedule:
     - cron: "0 6 * * 1"
@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: write
-  models: read
   pages: write
 
 concurrency:
@@ -35,9 +34,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Haberleri topla ve konuları yaz
+      - name: Savunma sanayii haberlerini topla ve yaz
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AYLAR: ${{ github.event.inputs.aylar }}
         run: node tools/guncel_oto.mjs
 
