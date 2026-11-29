@@ -448,16 +448,16 @@ body.oy-acik .dinle-fab{display:none}
 .gor-not{flex-shrink:0}
 .bolum-sec.duz{background:none;border:0;padding-left:0;color:var(--tx2)}
 .pdf-alan{display:flex;flex-direction:column;align-items:center;gap:14px}
-.pdf-sayfa{position:relative;width:100%;max-width:860px;background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(16,24,40,.14);overflow:hidden}
+.pdf-sayfa{position:relative;isolation:isolate;width:100%;max-width:860px;background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(16,24,40,.14);overflow:hidden}
 .pdf-sayfa::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1f3f8 25%,#fafbfd 50%,#f1f3f8 75%);background-size:200% 100%;animation:pdfYuk 1.2s linear infinite;z-index:0}
 .pdf-sayfa.hazir::after{display:none}
 @keyframes pdfYuk{to{background-position:-200% 0}}
-.pdf-sayfa canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-.pdf-kat{position:absolute;inset:0;z-index:2;-webkit-user-select:none;user-select:none}
+.pdf-sayfa canvas{position:absolute;inset:0;width:100%;height:100%}
+.pdf-kat{position:absolute;inset:0;-webkit-user-select:none;user-select:none}
 .pdf-no{position:absolute;right:8px;bottom:6px;z-index:3;font-size:11px;font-weight:700;color:#64748b;background:rgba(255,255,255,.85);padding:1px 7px;border-radius:99px}
 .pdf-kat .pdf-c{position:absolute;border-radius:3px;cursor:pointer;-webkit-touch-callout:none;transition:background .15s}
 .pdf-kat .pdf-c.okunuyor{background:rgba(59,130,246,.13)!important;box-shadow:none!important;mix-blend-mode:multiply}
-.pdf-kat .pdf-kelime{position:absolute;border-radius:3px;background:rgba(255,212,59,.85);mix-blend-mode:multiply;pointer-events:none}
+.pdf-kat .pdf-kelime{position:absolute;border-radius:3px;background:#ffd43b;mix-blend-mode:multiply;pointer-events:none}
 [data-tema="koyu"] .pdf-sayfa{box-shadow:0 2px 14px rgba(0,0,0,.5)}
 .docx-alan{overflow-x:auto}
 .docx-kap .docx-wrapper{background:transparent!important;padding:0!important;align-items:center}
@@ -20461,7 +20461,7 @@ function kelimeleriHazirla(c) {
   c.els.forEach(el => {
     if (!el.isConnected) return;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { const re = /\S+/g; let m; while ((m = re.exec(n.nodeValue))) K.push({ n, b: m.index, e: m.index + m[0].length, c: top + m.index }); top += n.nodeValue.length; }
+    while ((n = w.nextNode())) { const re = /\S*[\p{L}\p{N}]\S*/gu; let m; while ((m = re.exec(n.nodeValue))) K.push({ n, b: m.index, e: m.index + m[0].length, c: top + m.index }); top += n.nodeValue.length; }
   });
   K.forEach(k => { k.o = k.c / Math.max(1, top); });
   return K;
@@ -21369,7 +21369,7 @@ function pdfCumleler(sayfalar, alan) {
       cumleler.push({
         metin, els,
         kelimeFn(oran) {
-          if (!kelimeler) { kelimeler = []; const re = /\S+/g, t = pr.T.slice(a, b); let mm; while ((mm = re.exec(t))) kelimeler.push({ a: a + mm.index, b: a + mm.index + mm[0].length, o: mm.index / Math.max(1, t.length) }); }
+          if (!kelimeler) { kelimeler = []; const re = /\S*[\p{L}\p{N}]\S*/gu, t = pr.T.slice(a, b); let mm; while ((mm = re.exec(t))) kelimeler.push({ a: a + mm.index, b: a + mm.index + mm[0].length, o: mm.index / Math.max(1, t.length) }); }
           let j = 0; while (j + 1 < kelimeler.length && kelimeler[j + 1].o <= oran) j++;
           if (j === sonK && document.querySelector('.pdf-kelime')) return; sonK = j;
           document.querySelectorAll('.pdf-kelime').forEach(e => e.remove());

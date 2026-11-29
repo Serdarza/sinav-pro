@@ -852,7 +852,7 @@ function kelimeleriHazirla(c) {
   c.els.forEach(el => {
     if (!el.isConnected) return;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { const re = /\S+/g; let m; while ((m = re.exec(n.nodeValue))) K.push({ n, b: m.index, e: m.index + m[0].length, c: top + m.index }); top += n.nodeValue.length; }
+    while ((n = w.nextNode())) { const re = /\S*[\p{L}\p{N}]\S*/gu; let m; while ((m = re.exec(n.nodeValue))) K.push({ n, b: m.index, e: m.index + m[0].length, c: top + m.index }); top += n.nodeValue.length; }
   });
   K.forEach(k => { k.o = k.c / Math.max(1, top); });
   return K;
@@ -1760,7 +1760,7 @@ function pdfCumleler(sayfalar, alan) {
       cumleler.push({
         metin, els,
         kelimeFn(oran) {
-          if (!kelimeler) { kelimeler = []; const re = /\S+/g, t = pr.T.slice(a, b); let mm; while ((mm = re.exec(t))) kelimeler.push({ a: a + mm.index, b: a + mm.index + mm[0].length, o: mm.index / Math.max(1, t.length) }); }
+          if (!kelimeler) { kelimeler = []; const re = /\S*[\p{L}\p{N}]\S*/gu, t = pr.T.slice(a, b); let mm; while ((mm = re.exec(t))) kelimeler.push({ a: a + mm.index, b: a + mm.index + mm[0].length, o: mm.index / Math.max(1, t.length) }); }
           let j = 0; while (j + 1 < kelimeler.length && kelimeler[j + 1].o <= oran) j++;
           if (j === sonK && document.querySelector('.pdf-kelime')) return; sonK = j;
           document.querySelectorAll('.pdf-kelime').forEach(e => e.remove());
