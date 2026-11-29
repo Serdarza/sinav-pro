@@ -1,0 +1,85 @@
+name: Güncel Olaylar (otomatik araştırma)
+
+# Her pazartesi 09:00 (TSİ) çalışır; Actions sekmesinden elle de başlatılabilir.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: guncel-olaylar
+  cancel-in-progress: false
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Dönem kontrolü (30.08.2026 – 31.08.2027)
+        id: donem
+        run: |
+          BUGUN=$(TZ=Europe/Istanbul date +%F)
+          echo "bugun=$BUGUN" >> "$GITHUB_OUTPUT"
+          if [[ "$BUGUN" > "2027-09-07" ]]; then
+            echo "Kapsam dönemi bitti, çalıştırma atlanıyor."; echo "calis=hayir" >> "$GITHUB_OUTPUT"
+          else
+            echo "calis=evet" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Kimlik bilgisi kontrolü
+        if: steps.donem.outputs.calis == 'evet'
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          APIKEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$OAUTH" ] && [ -z "$APIKEY" ]; then
+            echo "::error::CLAUDE_CODE_OAUTH_TOKEN veya ANTHROPIC_API_KEY gizli anahtarı tanımlı değil (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.donem.outputs.calis == 'evet'
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Claude ile araştır ve yaz
+        if: steps.donem.outputs.calis == 'evet'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Bugünün tarihi: ${{ steps.donem.outputs.bugun }} (Türkiye saati).
+            Depo: ${{ github.repository }}
+            `.github/guncel-gorev.md` dosyasını oku ve oradaki görevi eksiksiz uygula.
+          claude_args: |
+            --max-turns 250
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(node tools/dogrula.js:*),Bash(node tools/dogrula.js),Bash(ls:*),Bash(date:*)"
+
+      - name: Doğrula (hata varsa yayınlanmaz)
+        if: steps.donem.outputs.calis == 'evet'
+        run: node tools/dogrula.js
+
+      - name: Derle ve yayınla
+        if: steps.donem.outputs.calis == 'evet'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node tools/build.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/guncel-oto-*.js index.html sw.js manifest.webmanifest 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Yeni içerik yok."; exit 0
+          fi
+          git commit -m "Güncel olaylar otomatik güncellendi (${{ steps.donem.outputs.bugun }})"
+          git push origin HEAD:main
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null 2>&1 || true
+          git show --stat --oneline HEAD | head -20

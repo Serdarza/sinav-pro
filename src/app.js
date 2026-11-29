@@ -15,7 +15,7 @@ const DERS_META = {
   uluslararasi:         { ad: 'Uluslararası Hukuk', alt: 'Kaynaklar, antlaşmalar, deniz, BM…', kisa: 'UH', renk: '#0891b2', grup: 'gk' },
   anayasa:              { ad: 'T.C. Anayasası', alt: 'Genel esaslar · Temel haklar · Temel organlar', kisa: 'AY', renk: '#b91c1c', grup: 'gk' },
   idare:                { ad: 'İdare Hukuku', alt: '1. Kısım: İdare ve İdare Hukuku', kisa: 'İH', renk: '#0d9488', grup: 'gk' },
-  guncel:               { ad: 'Güncel Olaylar', alt: 'Askerî · politik · ekonomik (2025)', kisa: 'GÜ', renk: '#ea580c', grup: 'gk' },
+  guncel:               { ad: 'Güncel Olaylar', alt: 'Askerî · politik · ekonomik · savunma sanayii (2025 ve Ağu 2026 →)', kisa: 'GÜ', renk: '#ea580c', grup: 'gk' },
   'ichizmet-kanun':     { ad: 'İç Hizmet Kanunu', alt: '211 sayılı TSK İç Hizmet Kanunu', kisa: 'İK', renk: '#15803d', grup: 'ak' },
   'ichizmet-yonetmelik':{ ad: 'İç Hizmet Yönetmeliği', alt: 'TSK İç Hizmet Yönetmeliği', kisa: 'İY', renk: '#4d7c0f', grup: 'ak' },
   disiplin:             { ad: 'Disiplin Kanunu', alt: '6413 sayılı TSK Disiplin Kanunu', kisa: 'DK', renk: '#7c3aed', grup: 'ak' },
