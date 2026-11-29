@@ -1,0 +1,6 @@
+# Yerel/çalışma dosyaları – yayınlanmaz
+tools/AJAN_REHBERI.md
+*.bak
+node_modules/
+.DS_Store
+Thumbs.db
