@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "siyasi2",
   hafiza: [
     { k: "siyasi2-ds1-nedenler", tur: "hikaye", baslik: "Saraybosna'dan Belçika'ya domino",

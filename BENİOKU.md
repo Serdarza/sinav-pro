@@ -1,4 +1,4 @@
-# KARSU PRO – Sınav Hazırlık Portalı
+# SINAV PRO – Sınav Hazırlık Portalı
 
 **Açmak için:** `index.html` dosyasına çift tıkla. Tek dosyadır, internetsiz çalışır.
 **Telefonda:** `index.html`'i telefona at (Drive/WhatsApp/USB) ve tarayıcıda aç; ya da bir web sunucusuna yükleyip
@@ -17,7 +17,7 @@
 2. `node tools/dogrula.js` → hata olmamalı.
 3. `node tools/build.js` → yeni `index.html`.
 
-Kapsam: MSÜ 2025-2026 Hava Harp Enstitüsü KARSU Giriş Sınavı hazırlık dokümanları (`SINAV YERLERİ.docx`).
+Kapsam: 2025-2026 sınav hazırlık dokümanları (`SINAV YERLERİ.docx`).
 Klasörde bulunmayan askerî doktrin/yönergeler (MDK 3-15, Resmî Yazışma, Meslek Etiği, Bilgi ve MEBS Güvenliği, Hv.K. doktrinleri)
 için içerik yalnızca çıkmış sorulardan üretilmiştir; PDF'leri eklenirse aynı yöntemle ders olarak eklenebilir.
 

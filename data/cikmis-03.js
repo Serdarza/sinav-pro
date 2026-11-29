@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "cikmis",
   sorular: [
     { k: "cikmis-ak-2025", s: "Aşağıdakilerden hangisi taarruzi karşı hava harekâtının başlıca hedeflerindendir?", c: ["Düşman hava meydanları", "Temas hâlindeki düşman kara birlikleri", "Düşman deniz ulaştırma hatları", "Cephe gerisindeki düşman ikmal yolları", "Dost bölgeye giren düşman uçakları"], d: 0, a: "Taarruzi karşı hava harekâtı düşman hava gücünü kaynağında hedefler: hava meydanları, yerdeki uçaklar, füze mevzileri, komuta-kontrol ve hava savunma sistemleri. (Resmî doktrinden teyit edin.)", z: 1 },

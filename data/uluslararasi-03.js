@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "uluslararasi",
   konular: [
     {

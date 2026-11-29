@@ -1,4 +1,4 @@
-// KARSU PRO veri doğrulayıcı
+// SINAV PRO veri doğrulayıcı
 // Kullanım: node dogrula.js [ders-id]   (ders-id verilmezse tüm dersler)
 const fs = require('fs');
 const path = require('path');
@@ -15,9 +15,9 @@ const hatalar = [];
 const uyarilar = [];
 const dersler = {};
 
-const KARSU = {
+const SINAV = {
   ekle(obj) {
-    const dosya = KARSU._dosya;
+    const dosya = SINAV._dosya;
     if (!obj || typeof obj.ders !== 'string') { hatalar.push(`${dosya}: 'ders' alanı yok`); return; }
     const d = dersler[obj.ders] || (dersler[obj.ders] = { konular: [], sorular: [], kartlar: [], hafiza: [], dosyalar: new Set() });
     for (const h of obj.hafiza || []) d.hafiza.push({ ...h, _dosya: dosya });
@@ -30,9 +30,9 @@ const KARSU = {
 
 for (const f of dosyalar) {
   const kod = fs.readFileSync(path.join(dataDir, f), 'utf8');
-  KARSU._dosya = f;
+  SINAV._dosya = f;
   try {
-    vm.runInNewContext(kod, { KARSU }, { filename: f });
+    vm.runInNewContext(kod, { SINAV }, { filename: f });
   } catch (e) {
     hatalar.push(`${f}: SÖZDİZİMİ/ÇALIŞMA HATASI -> ${e.message}`);
   }

@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "siyasi2",
   hafiza: [
     { k: "siyasi2-ds2-avrupa", tur: "hikaye", baslik: "Hitler'in iki yıllık takvimi (1939-1941)",

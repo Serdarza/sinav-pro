@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "idare",
   hafiza: [
     // ===================== HİKÂYELER =====================

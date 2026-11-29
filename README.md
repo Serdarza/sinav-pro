@@ -1,6 +1,6 @@
-# KARSU PRO – Sınav Hazırlık Portalı
+# SINAV PRO – Sınav Hazırlık Portalı
 
-MSÜ Hava Harp Enstitüsü **Karargâh Subaylığı (KARSU) Giriş Sınavı** için çevrimdışı çalışan, mobil uyumlu hazırlık portalı.
+Çevrimdışı çalışan, mobil uyumlu sınav hazırlık portalı.
 
 **▶ Portalı aç:** https://serdarza.github.io/karsu-pro/
 

@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "cikmis",
   sorular: [
     { k: "cikmis-ikiz", s: "Aşağıdakilerden hangisi aktif hava savunma tedbirine örnektir?", c: ["Düşman uçaklarının önleme uçaklarıyla engellenmesi", "Uçakların meydanda dağıtılması", "Tesislerin kamufle edilmesi", "Sahte hedefler kurulması", "Tahkimli sığınak inşa edilmesi"], d: 0, a: "Aktif hava savunma düşman hava tehdidini doğrudan önler veya imha eder (önleme uçakları, SAM, uçaksavar); diğer şıklar pasif tedbirdir. (Genel NATO bilgisi.)", z: 1 },

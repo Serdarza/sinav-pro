@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "cikmis",
   sorular: [
     { k: "cikmis-gk-2025", s: "Türkiye'nin 1964'te Kıbrıs'a yapmayı tasarladığı müdahalenin ABD Başkanı'nın İsmet İnönü'ye gönderdiği mektupla engellenmesi hangi adla bilinir?", c: ["Johnson Mektubu", "Truman Doktrini", "Eisenhower Doktrini", "Acheson Planı", "Marshall Planı"], d: 0, a: "1964 Johnson Mektubu ile ABD, Türkiye'nin Kıbrıs çıkartmasını durdurdu; sorun diplomatik alana kaydı ve Türk-Amerikan ilişkileri sarsıldı.", z: 2 },

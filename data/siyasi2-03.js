@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "siyasi2",
   konular: [
     {
@@ -53,7 +53,7 @@ KARSU.ekle({
 - **Kiel Kanalı** ve Alman nehirleri uluslararası duruma getirildi.
 - **10 yıl** Fransa, Belçika ve İtalya'ya **kömür** verecek; savaş tazminatı ödeyecek.
 - Sonuç: Almanya toprak ve tüm sömürgelerini kaybetti; ağır siyasi, ekonomik, mali ve askeri yükümlülükler → II. Dünya Savaşı'nın tohumu.
-> DİKKAT: Siyasi Tarih özetinde Alman ordusu için "30 bin" yazıyor; doğru ve KARSU kitapçığındaki bilgi ==100.000== kişidir. 30.000 Avusturya'nın (Saint-Germain) ordu sınırıdır.
+> DİKKAT: Siyasi Tarih özetinde Alman ordusu için "30 bin" yazıyor; doğru ve sınav kitapçığındaki bilgi ==100.000== kişidir. 30.000 Avusturya'nın (Saint-Germain) ordu sınırıdır.
 
 ## Saint-Germain Antlaşması (Avusturya)
 - Avusturya-Macaristan parçalandığından Avusturya ve Macaristan ile **ayrı ayrı** antlaşma yapıldı.

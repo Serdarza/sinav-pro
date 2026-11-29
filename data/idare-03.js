@@ -1,5 +1,5 @@
-// KARSU PRO – İdare Hukuku (Gözler–Kaplan, İdare Hukukuna Giriş – 1. Kısım: İdare ve İdare Hukuku)
-KARSU.ekle({
+// SINAV PRO – İdare Hukuku (Gözler–Kaplan, İdare Hukukuna Giriş – 1. Kısım: İdare ve İdare Hukuku)
+SINAV.ekle({
   ders: "idare",
   konular: [
     {

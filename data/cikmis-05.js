@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "cikmis",
   sorular: [
     { k: "cikmis-ikiz", s: "1964 Cenevre görüşmelerinde Türkiye'ye Karpas Yarımadası'nda egemen bir bölge verilmesini öngören plan hangisidir?", c: ["Acheson Planı", "Annan Planı", "Marshall Planı", "Galo Plaza Raporu", "Truman Doktrini"], d: 0, a: "Acheson Planı: Karpas'ta Türkiye'ye egemen bölge, Türklerin topluca oturduğu 2-3 bölgede özerk yönetim ve uluslararası komisyon öngörüyordu.", z: 2 },

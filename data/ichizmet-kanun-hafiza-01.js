@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "ichizmet-kanun",
   hafiza: [
     // ===================== HİKAYE (10) =====================

@@ -1,6 +1,6 @@
 // Anayasa – Hafıza teknikleri paketi (mevcut "> HAFIZA:" kutularını tamamlar, tekrarlamaz)
 // Sayı-şekil anahtarı: 0=yumurta, 1=mum, 2=kuğu, 3=yan yatmış kalp, 4=yelkenli, 5=kanca, 6=kiraz, 7=bayrak direği, 8=kum saati, 9=balon
-KARSU.ekle({
+SINAV.ekle({
   ders: "anayasa",
   hafiza: [
     // ---------------- SAYI (sayı-şekil / sayı-ses) ----------------

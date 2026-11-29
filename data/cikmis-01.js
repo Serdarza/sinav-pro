@@ -1,11 +1,11 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "cikmis",
   konular: [
     {
       id: "cikmis-gk-2025",
       baslik: "2025 Eylül – Genel Kültur (çıkmış)",
       sira: 1,
-      icerik: `## 2025 Eylül KARSU sınavı – Genel Kültur
+      icerik: `## 2025 Eylül sınavı – Genel Kültur
 - Adayların sınav sonrası hatırladığı **50 madde** derlenmiştir. Çoğunda yalnızca konu ve cevap hatırlandığı için sorular, sınavdaki **muhtemel hâliyle** 5 şıklı olarak yeniden kurulmuştur.
 - Sorular **kısa ve doğrudan bilgi** sorusudur: isim, tarih, kurum, kongre, antlaşma, yüzde, süre.
 - Olumsuz kök ("değildir") sık: BM daimi üyesi değildir, MGK üyesi değildir, Bağdat Paktı üyesi değildir, ulusal cemiyet değildir, devlet olma niteliği değildir...
@@ -197,7 +197,7 @@ Subay, astsubay, uzman erbaş, sözleşmeli erbaş ve erlere verilebilecek cezal
 1. Önce **çıkmış soruyu** çöz, açıklamayı oku.
 2. Sonra aynı konunun **iki ikiz sorusunu** çöz.
 3. Yanlış yaptığın ikizlerin konusunu ilgili dersin konu anlatımından tekrar et.
-> İPUCU: KARSU'da aynı konu yıllar içinde farklı detaylarla tekrar sorulur. Bir antlaşma sorulduysa tarihini, taraflarını ve sonucunu birlikte öğren.
+> İPUCU: Bu sınavda aynı konu yıllar içinde farklı detaylarla tekrar sorulur. Bir antlaşma sorulduysa tarihini, taraflarını ve sonucunu birlikte öğren.
 > HAFIZA: "Bir soru – üç bilgi": Kim? Ne zaman? Sonucu ne?`,
       hap: [
         "Her çıkmış soru için aynı bilgi alanından 2 ikiz soru hazırlanmıştır.",

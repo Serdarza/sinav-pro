@@ -1,4 +1,4 @@
-KARSU.ekle({
+SINAV.ekle({
   ders: "cikmis",
   sorular: [
     { k: "cikmis-ikiz", s: "Sivas Kongresi'nde Batı Anadolu Kuvâ-yı Millîye komutanlığına kim atanmıştır?", c: ["Ali Fuat Paşa", "Kâzım Karabekir Paşa", "Refet Bey", "İsmet Bey", "Rauf Bey"], d: 0, a: "Sivas Kongresi'nde Ali Fuat Paşa Batı Anadolu Kuvâ-yı Millîye komutanı olarak atandı.", z: 2 },

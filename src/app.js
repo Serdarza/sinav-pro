@@ -1,4 +1,4 @@
-/* KARSU PRO – Eğitim & Sınav Portalı */
+/* SINAV PRO – Eğitim & Sınav Portalı */
 (function () {
 'use strict';
 
@@ -19,12 +19,12 @@ const DERS_META = {
   'ichizmet-kanun':     { ad: 'İç Hizmet Kanunu', alt: '211 sayılı TSK İç Hizmet Kanunu', kisa: 'İK', renk: '#15803d', grup: 'ak' },
   'ichizmet-yonetmelik':{ ad: 'İç Hizmet Yönetmeliği', alt: 'TSK İç Hizmet Yönetmeliği', kisa: 'İY', renk: '#4d7c0f', grup: 'ak' },
   disiplin:             { ad: 'Disiplin Kanunu', alt: '6413 sayılı TSK Disiplin Kanunu', kisa: 'DK', renk: '#7c3aed', grup: 'ak' },
-  cikmis:               { ad: 'Çıkmış Sorular', alt: '2025 Eylül KARSU + ikiz sorular', kisa: 'ÇS', renk: '#ca8a04', grup: 'ck' }
+  cikmis:               { ad: 'Çıkmış Sorular', alt: '2025 Eylül sınavı + ikiz sorular', kisa: 'ÇS', renk: '#ca8a04', grup: 'ck' }
 };
 const DERS_SIRA = Object.keys(DERS_META);
 
 /* ================= VERİ ================= */
-const HAM = window.KARSU && window.KARSU._ham ? window.KARSU._ham : [];
+const HAM = window.SINAV && window.SINAV._ham ? window.SINAV._ham : [];
 const DB = { dersler: {}, sorular: [], soruMap: {}, kartlar: [], kartMap: {}, konuMap: {} };
 
 function hash(str) {
@@ -276,7 +276,7 @@ const NAV = [
 ];
 function kabukKur() {
   document.body.innerHTML =
-    '<div class="kabuk"><nav class="yan"><div class="logo">' + logoSvg() + 'KARSU PRO</div>' +
+    '<div class="kabuk"><nav class="yan"><div class="logo">' + logoSvg() + 'SINAV PRO</div>' +
     NAV.map(n => '<a href="' + n.h + '" data-nav="' + n.h + '">' + IK[n.ik] + n.ad + '</a>').join('') +
     '<a href="#/plan" data-nav="#/plan">' + IK.saat + 'Çalışma Planı</a>' +
     '<a href="#/dosyalar" data-nav="#/dosyalar">' + IK.kitap + 'Dosya Dinle</a>' +
@@ -285,7 +285,7 @@ function kabukKur() {
     '<a href="#/yanlislar" data-nav="#/yanlislar">' + IK.hata + 'Yanlışlarım</a>' +
     '<a href="#/ara" data-nav="#/ara">' + IK.ara + 'Ara</a>' +
     '<a href="#/ayarlar" data-nav="#/ayarlar">' + IK.ayar + 'Ayarlar</a>' +
-    '<div class="alt-not">MSÜ Hava Harp Enstitüsü<br>KARSU Giriş Sınavı Hazırlık</div></nav>' +
+    '<div class="alt-not">Sınav Hazırlık Portalı</div></nav>' +
     '<main class="ana"><header class="ust" id="ust"></header><div class="icerik" id="sayfa"></div></main></div>' +
     '<nav class="alt">' + NAV.map(n => '<a href="' + n.h + '" data-nav="' + n.h + '">' + IK[n.ik] + '<span>' + n.ad + '</span></a>').join('') + '</nav>';
   window.addEventListener('scroll', () => $('#ust').classList.toggle('golge', scrollY > 4), { passive: true });
@@ -335,7 +335,7 @@ document.addEventListener('click', e => {
 
 /* ================= ANA SAYFA ================= */
 function sAna() {
-  ust('KARSU PRO');
+  ust('SINAV PRO');
   const toplamSoru = DB.sorular.length, cozulen = Object.keys(S.sorular).filter(id => DB.soruMap[id]).length;
   let dg = 0, g = 0; Object.entries(S.sorular).forEach(([id, r]) => { if (DB.soruMap[id]) { dg += r.d; g += r.g; } });
   const basari = g ? Math.round(dg / g * 100) : 0;
@@ -988,7 +988,7 @@ addEventListener('scroll', () => { if (OKU.cumleler.length) takipPillGuncelle();
 function medyaOturumu() {
   if (!('mediaSession' in navigator)) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: OKU.baslik || 'Sesli okuma', artist: 'KARSU PRO', album: 'Sesli okuma', artwork: [{ src: 'icon.svg', sizes: '512x512', type: 'image/svg+xml' }] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: OKU.baslik || 'Sesli okuma', artist: 'SINAV PRO', album: 'Sesli okuma', artwork: [{ src: 'icon.svg', sizes: '512x512', type: 'image/svg+xml' }] });
     const h = navigator.mediaSession;
     h.setActionHandler('play', () => okuDevam());
     h.setActionHandler('pause', () => okuDuraklat());
@@ -1271,22 +1271,22 @@ function icsIndir(P) {
   const A = S.ayar, pad = n => String(n).padStart(2, '0');
   const zt = (t, dk) => t.replace(/-/g, '') + 'T' + pad(Math.floor(dk / 60) % 24) + pad(dk % 60) + '00';
   const kac = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KARSU PRO//TR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:KARSU Çalışma Planı'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SINAV PRO//TR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:SINAV PRO Çalışma Planı'];
   const damga = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   P.gunler.slice(0, 150).forEach((g, i) => {
     const bas = saatDk(g.hs ? A.hsBas : A.hiBas), sure = saatPlani(g).reduce((a, x) => a + x.sure, 0);
-    const ozet = g.sonGun ? 'KARSU: sınavdan önceki gün – hafif tekrar' : g.faz === 'son' ? 'KARSU: genel tekrar' + (g.deneme ? ' + deneme' : '') : 'KARSU: ' + g.yeni.length + ' yeni konu, ' + g.tekrar + ' tekrar' + (g.deneme ? ' + deneme' : '');
+    const ozet = g.sonGun ? 'Sınavdan önceki gün – hafif tekrar' : g.faz === 'son' ? 'Genel tekrar' + (g.deneme ? ' + deneme' : '') : 'Çalışma: ' + g.yeni.length + ' yeni konu, ' + g.tekrar + ' tekrar' + (g.deneme ? ' + deneme' : '');
     const acik = (g.yeni.length ? 'Yeni konular:\n' + g.yeni.map(k => '• ' + DB.dersler[k.ders].kisa + ' – ' + k.baslik).join('\n') + '\n' : '') +
       'Aralıklı tekrar: ' + g.tekrar + ' konu (portal → Çalışma Planı → Bugün)\nYatmadan önce 15 dk hafıza kodları.';
-    L.push('BEGIN:VEVENT', 'UID:karsu-' + g.t + '@karsupro', 'DTSTAMP:' + damga, 'DTSTART:' + zt(g.t, bas), 'DTEND:' + zt(g.t, Math.min(bas + sure, 1439)),
+    L.push('BEGIN:VEVENT', 'UID:sinav-' + g.t + '@sinavpro', 'DTSTAMP:' + damga, 'DTSTART:' + zt(g.t, bas), 'DTEND:' + zt(g.t, Math.min(bas + sure, 1439)),
       'SUMMARY:' + kac(ozet), 'DESCRIPTION:' + kac(acik), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + kac(ozet), 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT');
     const uyku = saatDk(A.uyku) - 30;
-    L.push('BEGIN:VEVENT', 'UID:karsu-uyku-' + g.t + '@karsupro', 'DTSTAMP:' + damga, 'DTSTART:' + zt(g.t, uyku), 'DTEND:' + zt(g.t, uyku + 15),
-      'SUMMARY:' + kac('KARSU: yatmadan önce hafıza kodları (15 dk)'), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Hafıza kodları', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+    L.push('BEGIN:VEVENT', 'UID:sinav-uyku-' + g.t + '@sinavpro', 'DTSTAMP:' + damga, 'DTSTART:' + zt(g.t, uyku), 'DTEND:' + zt(g.t, uyku + 15),
+      'SUMMARY:' + kac('Yatmadan önce hafıza kodları (15 dk)'), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Hafıza kodları', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
   });
   L.push('END:VCALENDAR');
   const blob = new Blob([L.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'karsu-calisma-plani.ics';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sinav-calisma-plani.ics';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('Takvim dosyası indirildi – açınca telefon takvimine eklenir');
 }
@@ -2163,7 +2163,7 @@ function sAyarlar() {
     '<input type="file" id="iceDosya" accept=".json,application/json" class="gizli">' +
     '<button class="btn tehlike genis" id="sifirla" style="margin-top:10px">Tüm ilerlemeyi sıfırla</button></div>' +
     '<div class="baslik2">İçerik</div><div class="kart kucukyazi">' + DERSLER().map(d => '<div class="anahtar"><span>' + esc(d.ad) + '</span><span class="soluk">' + d.konular.length + ' konu · ' + d.sorular.length + ' soru · ' + d.kartlar.length + ' kart</span></div>').join('') +
-    '<p class="soluk" style="margin-bottom:0">Kapsam: MSÜ 2025-2026 Hava Harp Enstitüsü KARSU Giriş Sınavı hazırlık dokümanları. Klasörde bulunmayan askerî doktrin/yönergeler (MDK 3-15, Resmî Yazışma, Meslek Etiği, MEBS, Hv.K. doktrinleri) resmî kaynaklardan çalışılmalıdır.</p></div>';
+    '<p class="soluk" style="margin-bottom:0">Kapsam: 2025-2026 sınav hazırlık dokümanları. Portalda bulunmayan doktrin ve yönergeler resmî kaynaklardan çalışılmalıdır.</p></div>';
   $('#aTarih').onchange = e => { S.ayar.sinavTarihi = e.target.value; kaydet(); toast('Kaydedildi'); };
   $('#aHedef').onchange = e => { S.ayar.hedef = Math.max(10, +e.target.value || 60); kaydet(); toast('Kaydedildi'); };
   $('#aKar').onchange = e => { S.ayar.karistir = e.target.checked; kaydet(); };
@@ -2171,7 +2171,7 @@ function sAyarlar() {
   document.querySelectorAll('#aTema .cip').forEach(b => b.onclick = e => { e.preventDefault(); S.ayar.tema = b.dataset.v; kaydet(); temaUygula(); sAyarlar(); });
   $('#disa').onclick = () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
-    a.download = 'karsu-pro-ilerleme-' + bugun() + '.json'; a.click();
+    a.download = 'sinav-pro-ilerleme-' + bugun() + '.json'; a.click();
   };
   $('#ice').onclick = () => $('#iceDosya').click();
   $('#iceDosya').onchange = e => {

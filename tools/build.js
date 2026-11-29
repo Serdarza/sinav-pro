@@ -1,4 +1,4 @@
-// KARSU PRO derleyici: src + data/*.js -> tek dosya index.html (çevrimdışı çalışır)
+// SINAV PRO derleyici: src + data/*.js -> tek dosya index.html (çevrimdışı çalışır)
 // Kullanım: node tools/build.js
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +27,7 @@ const html = sablon
 fs.writeFileSync(path.join(kok, 'index.html'), html);
 
 fs.writeFileSync(path.join(kok, 'manifest.webmanifest'), JSON.stringify({
-  name: 'KARSU PRO – Sınav Hazırlık', short_name: 'KARSU PRO', start_url: './', display: 'standalone',
+  name: 'SINAV PRO – Sınav Hazırlık', short_name: 'SINAV PRO', start_url: './', display: 'standalone',
   background_color: '#0b1736', theme_color: '#0b1736', lang: 'tr',
   icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
 }, null, 2));
