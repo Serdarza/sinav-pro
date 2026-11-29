@@ -793,6 +793,7 @@ function piperAudioAl() {
   }
   return PIPER.audio;
 }
+function cumleTekrar() { return Math.min(3, Math.max(1, +S.ayar.cumleTekrar || 1)); }
 function sonrakiSesli(i) { while (i < OKU.cumleler.length && !sesMetni(i)) i++; return i; }
 function piperOnden(i) {
   const N = OKU.cumleler.length, tut = new Set([piperAnahtar(i)]);
@@ -815,6 +816,12 @@ function piperCal(i, tok) {
     a.playbackRate = hizNorm(S.ayar.hiz) / x.hiz;
     a.onended = () => {
       if (tok !== OKU.token || !OKU.calisiyor) return;
+      if ((OKU.tk || 1) < cumleTekrar()) {
+        OKU.tk = (OKU.tk || 1) + 1; kelimeTemizle(); oynaticiGuncelle();
+        setTimeout(() => { if (tok !== OKU.token || !OKU.calisiyor) return; a.currentTime = 0; const p = a.play(); if (p && p.then) p.then(() => kelimeDongu(tok)).catch(() => { }); else kelimeDongu(tok); }, 450);
+        return;
+      }
+      OKU.tk = 1;
       const j = sonrakiSesli(i + 1);
       if (j >= N) okuBitti(); else piperCal(j, tok);
     };
@@ -888,7 +895,7 @@ function okuCumle(i, bas) {
   if (i >= OKU.cumleler.length) return okuBitti();
   const tok = ++OKU.token;
   motorlariSustur();
-  OKU.calisiyor = true; OKU.i = i; OKU.kelime = bas || 0; OKU.takip = true;
+  OKU.calisiyor = true; OKU.i = i; OKU.kelime = bas || 0; OKU.takip = true; OKU.tk = 1;
   if (motorAl() !== 'cihaz') return piperCal(i, tok);
   OKU.yukleniyor = false; OKU.utts = []; OKU.sonKuyruk = -1; OKU.sonSesli = -1;
   vurgula(); oynaticiGuncelle(); konumKaydet();
@@ -905,21 +912,26 @@ function kuyrugaEkle(i, bas, tok) {
   OKU.sonKuyruk = i;
   if (i >= N) return;
   OKU.sonSesli = i;
-  const tam = sesMetni(i), metin = bas ? tam.slice(bas) : tam;
-  const u = new SpeechSynthesisUtterance(metin), v = secilenSes();
-  try { if (v) u.voice = v; } catch (e) { }
-  u.lang = v ? v.lang : 'tr-TR'; u.rate = hizNorm(S.ayar.hiz); u.pitch = 1;
+  const tam = sesMetni(i), v = secilenSes(), R = cumleTekrar();
   const bitti = () => {
     if (tok !== OKU.token || !OKU.calisiyor) return;
     if (OKU.sonKuyruk >= N) { if (i === OKU.sonSesli) okuBitti(); }
     else kuyrugaEkle(OKU.sonKuyruk + 1, 0, tok);
   };
-  u.onstart = () => { if (tok !== OKU.token) return; if (OKU.i !== i) { OKU.i = i; OKU.kelime = bas; kelimeTemizle(); vurgula(); oynaticiGuncelle(); konumKaydet(); } };
-  u.onboundary = e => { if (tok === OKU.token && OKU.i === i && e.charIndex != null) { OKU.kelime = bas + e.charIndex; kelimeVurgula(OKU.kelime / Math.max(1, tam.length)); } };
-  u.onend = bitti;
-  u.onerror = e => { if (!/interrupt|cancel/.test(e.error || '')) bitti(); };
-  OKU.utts.push(u); if (OKU.utts.length > 6) OKU.utts.shift();
-  speechSynthesis.speak(u);
+  for (let r = 0; r < R; r++) {
+    const b = r === 0 ? bas : 0, son = r === R - 1;
+    const u = new SpeechSynthesisUtterance(b ? tam.slice(b) : tam);
+    try { if (v) u.voice = v; } catch (e) { }
+    u.lang = v ? v.lang : 'tr-TR'; u.rate = hizNorm(S.ayar.hiz); u.pitch = 1;
+    u.onstart = () => {
+      if (tok !== OKU.token) return;
+      if (OKU.i !== i || (OKU.tk || 1) !== r + 1) { const yeni = OKU.i !== i; OKU.i = i; OKU.kelime = b; OKU.tk = r + 1; kelimeTemizle(); if (yeni) { vurgula(); konumKaydet(); } oynaticiGuncelle(); }
+    };
+    u.onboundary = e => { if (tok === OKU.token && OKU.i === i && (OKU.tk || 1) === r + 1 && e.charIndex != null) { OKU.kelime = b + e.charIndex; kelimeVurgula(OKU.kelime / Math.max(1, tam.length)); } };
+    if (son) { u.onend = bitti; u.onerror = e => { if (!/interrupt|cancel/.test(e.error || '')) bitti(); }; }
+    OKU.utts.push(u); if (OKU.utts.length > 9) OKU.utts.shift();
+    speechSynthesis.speak(u);
+  }
 }
 function okuBitti() {
   OKU.calisiyor = false; OKU.yukleniyor = false; OKU.token++; kelimeTemizle(); oynaticiGuncelle();
@@ -1047,6 +1059,15 @@ function sesOnaySor(id, devam) {
   sh.el.querySelector('#onayEvet').onclick = () => { S.ayar.sesOnay = Object.assign({}, S.ayar.sesOnay, { [id]: true }); S.ayar.motor = id; kaydet(); sh.kapat(); devam(); };
   const c = sh.el.querySelector('#onayCihaz'); if (c) c.onclick = () => { S.ayar.motor = 'cihaz'; kaydet(); sh.kapat(); devam(); };
 }
+function tekrarSec(t) {
+  if (cumleTekrar() === t) return;
+  S.ayar.cumleTekrar = t; kaydet();
+  // cihaz sesinde kuyruk önceden dolduğu için yeni ayarı hemen uygula
+  if (OKU.calisiyor && motorAl() === 'cihaz') okuCumle(OKU.i, OKU.kelime);
+  oynaticiGuncelle();
+  document.querySelectorAll('#aTekrar [data-t]').forEach(b => b.classList.toggle('aktif', +b.dataset.t === t));
+  toast(t === 1 ? 'Her cümle 1 kez okunacak' : 'Her cümle ' + t + ' kez okunacak');
+}
 function oynaticiCiz() {
   let o = $('#oynatici');
   if (!o) { o = document.createElement('div'); o.id = 'oynatici'; o.className = 'oyn'; document.body.appendChild(o); }
@@ -1056,6 +1077,7 @@ function oynaticiCiz() {
     '<div class="oyn-panel gizli" id="oyPanel">' +
     '<div class="oyn-p-bas">Okuma hızı</div>' +
     '<div class="oyn-hizsat"><button class="oyn-adim" data-adim="-1" aria-label="Yavaşlat">−</button><input type="range" class="hiz-kay" id="oyHizR" aria-label="Okuma hızı"><button class="oyn-adim" data-adim="1" aria-label="Hızlandır">+</button><b id="oyHizY"></b></div>' +
+    '<div class="oyn-p-bas">Her cümleyi oku</div><div class="oyn-tekrar" id="oyTekrar">' + [1, 2, 3].map(t => '<button data-t="' + t + '"' + (cumleTekrar() === t ? ' class="aktif"' : '') + '>' + t + ' kez</button>').join('') + '</div>' +
     '<div class="oyn-p-bas">Ses</div><div class="oyn-sesler" id="oySesler"></div>' +
     '<div class="oyn-not ses-indir-durum" id="oyNot"></div></div>' +
     '<div class="oyn-cubuk"><i id="oyCubuk"></i></div>' +
@@ -1075,6 +1097,7 @@ function oynaticiCiz() {
   if (!oynaticiCiz.k) { oynaticiCiz.k = 1; document.addEventListener('pointerdown', e => { const p = $('#oyPanel'); if (p && !p.classList.contains('gizli') && !e.target.closest('#oynatici')) p.classList.add('gizli'); }, true); }
   $('#takipPill').onclick = () => { OKU.takip = true; const c = OKU.cumleler[OKU.i]; if (c && c.els[0]) c.els[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); takipPillGuncelle(); };
   hizKaydiriciKur($('#oyHizR'), $('#oyHizY'), hizUygula);
+  o.querySelectorAll('#oyTekrar [data-t]').forEach(b => b.onclick = () => tekrarSec(+b.dataset.t));
   o.querySelectorAll('[data-adim]').forEach(b => b.onclick = () => { const r = $('#oyHizR'); r.value = hizNorm(S.ayar.hiz + 0.1 * +b.dataset.adim); r.dispatchEvent(new Event('change')); });
   oynaticiGuncelle();
 }
@@ -1082,7 +1105,9 @@ function oynaticiGuncelle() {
   if (!$('#oynatici')) return;
   const N = OKU.cumleler.length, m = motorAl();
   $('#oyBaslik').textContent = OKU.baslik || 'Sesli okuma';
-  $('#oyAlt').textContent = OKU.yukleniyor && PIPER.ilerlemeMetni ? PIPER.ilerlemeMetni : OKU.yukleniyor && OKU.calisiyor ? 'Ses hazırlanıyor…' : Math.min(OKU.i + 1, N) + ' / ' + N + ' · ' + motorAdi(m);
+  const R = cumleTekrar();
+  $('#oyAlt').textContent = OKU.yukleniyor && PIPER.ilerlemeMetni ? PIPER.ilerlemeMetni : OKU.yukleniyor && OKU.calisiyor ? 'Ses hazırlanıyor…' : Math.min(OKU.i + 1, N) + ' / ' + N + (R > 1 ? ' · 🔁 ' + Math.min(OKU.tk || 1, R) + '/' + R : '') + ' · ' + motorAdi(m);
+  document.querySelectorAll('#oyTekrar [data-t], #aTekrar [data-t]').forEach(b => b.classList.toggle('aktif', +b.dataset.t === R));
   $('#oyCubuk').style.width = (N ? (OKU.i + 1) / N * 100 : 0) + '%';
   $('#oyOynat').innerHTML = OKU.yukleniyor && OKU.calisiyor ? '<span class="donen acik"></span>' : OKU.calisiyor ? OY_IK.dur : OY_IK.oynat;
   $('#oyHizBtn').textContent = hizYaz(S.ayar.hiz);
@@ -1119,6 +1144,7 @@ function sesAyarHtml() {
   return '<div class="ses-secim" id="aSesSecim">' + sesSecimHtml(false) + '</div>' +
     '<div class="ses-indir-durum kucukyazi" style="color:var(--pri);font-weight:700;min-height:4px"></div>' +
     (WS_VAR ? '<label class="alan" id="aCihazSes"' + (motorAl() === 'cihaz' ? '' : ' style="display:none"') + '><span>Cihaz sesi</span><select class="girdi" id="aSes">' + (SESLER.length ? SESLER.slice().sort((a, b) => sesPuani(b) - sesPuani(a)).map(v => '<option value="' + esc(v.name) + '"' + ((secilenSes() || {}).name === v.name ? ' selected' : '') + '>' + esc(sesEtiketi(v)) + '</option>').join('') : '<option>Türkçe ses bulunamadı</option>') + '</select></label>' : '') +
+    '<label class="alan"><span>Her cümleyi kaç kez okusun (ezber için 2-3)</span><div class="cip-grup" id="aTekrar">' + [1, 2, 3].map(t => '<button class="cip' + (cumleTekrar() === t ? ' aktif' : '') + '" data-t="' + t + '">' + t + ' kez</button>').join('') + '</div></label>' +
     '<label class="alan"><span>Okuma hızı (sürükle, 0,1 adımlarla)</span><div class="oy-hizbar ayar-hiz"><input type="range" class="hiz-kay" id="aHizR"><b id="aHizY"></b></div></label>' +
     '<div class="anahtar"><div><b>Konu bitince sonrakine geç</b><div class="kucukyazi soluk">Dersi baştan sona dinleyebilirsin</div></div><input type="checkbox" id="aOto" ' + (S.ayar.otoSonraki !== false ? 'checked' : '') + ' style="width:22px;height:22px"></div>' +
     '<div class="izgara i2" style="margin-top:10px"><button class="btn ikincil" id="aSesDene">🔊 Sesi dene</button>' +
@@ -1132,6 +1158,7 @@ function sesAyarKur() {
   sesSecimKur($('#aSesSecim'), yenile);
   const as = $('#aSes'); if (as) as.onchange = e => { S.ayar.ses = e.target.value; kaydet(); toast('Ses kaydedildi'); };
   hizKaydiriciKur($('#aHizR'), $('#aHizY'), hizUygula);
+  document.querySelectorAll('#aTekrar [data-t]').forEach(b => b.onclick = e => { e.preventDefault(); tekrarSec(+b.dataset.t); });
   $('#aOto').onchange = e => { S.ayar.otoSonraki = e.target.checked; kaydet(); };
   $('#aSesDene').onclick = () => okuBaslat([{ metin: 'Merhaba Komutanım. Manda ve himaye, ilk kez kesin olarak Sivas Kongresi\'nde reddedilmiştir. Madde 35\'e göre mülkiyet hakkı, ancak kamu yararı amacıyla, kanunla sınırlanabilir.', els: [] }], 0, { baslik: 'Ses denemesi' });
   const sil = $('#aSesSil'); if (sil) sil.onclick = async () => {

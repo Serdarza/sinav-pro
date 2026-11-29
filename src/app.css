@@ -450,3 +450,6 @@ body.oy-acik .dinle-fab{display:none}
 .docx-kap section.docx{box-shadow:0 2px 14px rgba(16,24,40,.14)!important;margin-bottom:16px!important;border-radius:4px;color:#111}
 .docx-kap .okunuyor{background:rgba(59,130,246,.12)!important;box-shadow:none!important}
 .docx-kap ::highlight(okunan-kelime){background-color:#ffd43b;color:#111}
+.oyn-tekrar{display:flex;gap:6px;margin-bottom:12px}
+.oyn-tekrar button{flex:1;height:34px;border-radius:10px;background:rgba(255,255,255,.08);color:#dbe4ff;font-weight:700;font-size:13px}
+.oyn-tekrar button.aktif{background:#2dd4bf;color:#04201d}

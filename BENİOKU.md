@@ -26,7 +26,8 @@ için içerik yalnızca çıkmış sorulardan üretilmiştir; PDF'leri eklenirse
   Okurken bir cümleye dokununca oraya atlar. Okunan cümle hafif, okunan **kelime** belirgin vurgulanır; sayfayı kaydırırsan
   takip durur, "Okunan yere dön" ile geri gelir.
 - Alttaki **mini oynatıcı** (≈57 px): önceki/oynat/sonraki, başlık, hız düğmesi. Hız düğmesine veya başlığa dokununca
-  küçük panel açılır: hız kaydırıcısı (0,5×–2,5×, 0,1 adım, −/+) ve ses seçimi. Kilit ekranından da kontrol edilir.
+  küçük panel açılır: hız kaydırıcısı (0,5×–2,5×, 0,1 adım, −/+), **her cümleyi 1/2/3 kez okuma** (ezber) ve ses seçimi.
+  Kilit ekranından da kontrol edilir.
 - **Doğal sesler (Piper, cihazda çalışır):** *Eren* (~47 MB) ve *Dfki* (~93 MB). İlk kullanımda bir kez indirilir
   (onay sorulur), sonra internetsiz çalışır; metin hiçbir sunucuya gönderilmez. Çok çekirdekli cihazlarda iki paralel
   sentezleyici kullanılır. Yüklenemezse otomatik olarak cihaz sesine geçer. Ayarlar → Sesli okuma'dan ses değiştirilir,
