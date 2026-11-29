@@ -9,7 +9,9 @@ const sablon = oku('src/index.html');
 const css = oku('src/app.css');
 const app = oku('src/app.js');
 const dataDir = path.join(kok, 'data');
-const dosyalar = fs.existsSync(dataDir) ? fs.readdirSync(dataDir).filter(f => f.endsWith('.js') && !f.startsWith('_')).sort() : [];
+// Geçici olarak yayından kaldırılan dersler (dosyaları data/ içinde duruyor; geri açmak için listeden çıkar)
+const GIZLI_DERSLER = ['cikmis'];
+const dosyalar = fs.existsSync(dataDir) ? fs.readdirSync(dataDir).filter(f => f.endsWith('.js') && !f.startsWith('_') && !GIZLI_DERSLER.some(g => f.startsWith(g + '-'))).sort() : [];
 const guvenli = s => s.replace(/<\/script/gi, '<\\/script');
 const data = dosyalar.map(f => '<script>/* ' + f + ' */\ntry{\n' + guvenli(fs.readFileSync(path.join(dataDir, f), 'utf8')) + '\n}catch(e){console.error("Veri dosyası hatası: ' + f + '",e)}\n</script>').join('\n');
 

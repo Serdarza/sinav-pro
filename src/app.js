@@ -384,7 +384,7 @@ function sAna() {
     .sort((a, b) => a.i.oran - b.i.oran).slice(0, 4);
 
   $('#sayfa').innerHTML =
-    '<section class="hero"><h2>Hoş geldin, Komutanım 👋</h2><p>Bugün de hedefe bir adım daha. Kısa, net, ezber odaklı çalışma.</p>' +
+    '<section class="hero"><h2>Hoş geldin 👋</h2><p>Bugün de hedefe bir adım daha. Kısa, net, ezber odaklı çalışma.</p>' +
     '<div class="sayac">' + geri + '<div><b>' + seri() + '</b><span>gün seri 🔥</span></div><div><b>' + bugunSay + '/' + hedef + '</b><span>bugün</span></div></div></section>' +
     kurulumHtml() +
 
@@ -397,7 +397,7 @@ function sAna() {
     hizli('#/kartlar/vadeli', 'Hafıza Kartları', vadeli + ' kart tekrar bekliyor', IK.kart, '#0d9488') +
     hizli('#/hap', 'Hap Bilgi', 'Ezber dopingi: tek tek bilgi akışı', IK.hap, '#ea580c') +
     hizli('#/yanlislar', 'Yanlışlarım', yanlis + ' soru tekrar bekliyor', IK.hata, '#dc2626') +
-    hizli('#/test/cikmis?n=30', 'Çıkmış Sorular', '2025 Eylül + ikiz sorular', IK.ates, '#ca8a04') +
+    (DB.dersler.cikmis ? hizli('#/test/cikmis?n=30', 'Çıkmış Sorular', '2025 Eylül + ikiz sorular', IK.ates, '#ca8a04') : '') +
     hizli('#/hafiza', 'Hafıza Kodları', DERSLER().reduce((t, d) => t + d.hafiza.length, 0) + ' kodlama, hikâye, çağrışım', IK.beyin, '#8b5cf6') +
     hizli('#/dosyalar', 'Dosya Dinle', 'PDF · Word · TXT yükle, sesli dinle', IK.kitap, '#0891b2') +
     '</div>' +
@@ -1193,7 +1193,7 @@ function sesAyarKur() {
   hizKaydiriciKur($('#aHizR'), $('#aHizY'), hizUygula);
   document.querySelectorAll('#aTekrar [data-t]').forEach(b => b.onclick = e => { e.preventDefault(); tekrarSec(+b.dataset.t); });
   $('#aOto').onchange = e => { S.ayar.otoSonraki = e.target.checked; kaydet(); };
-  $('#aSesDene').onclick = () => okuBaslat([{ metin: 'Merhaba Komutanım. Manda ve himaye, ilk kez kesin olarak Sivas Kongresi\'nde reddedilmiştir. Madde 35\'e göre mülkiyet hakkı, ancak kamu yararı amacıyla, kanunla sınırlanabilir.', els: [] }], 0, { baslik: 'Ses denemesi' });
+  $('#aSesDene').onclick = () => okuBaslat([{ metin: 'Merhaba. Manda ve himaye, ilk kez kesin olarak Sivas Kongresi\'nde reddedilmiştir. Madde 35\'e göre mülkiyet hakkı, ancak kamu yararı amacıyla, kanunla sınırlanabilir.', els: [] }], 0, { baslik: 'Ses denemesi' });
   const sil = $('#aSesSil'); if (sil) sil.onclick = async () => {
     if (!confirm('İndirilen doğal ses dosyaları silinsin mi? Tekrar kullanınca yeniden indirilir.')) return;
     okuDur(); try { await caches.delete('karsu-ses-v1'); } catch (e) { }
@@ -2204,7 +2204,7 @@ function sDenemeAyar() {
   const gecmis = S.denemeler.slice(-5).reverse();
   $('#sayfa').innerHTML =
     '<div class="kart"><b>Sınav formatında deneme</b><p class="kucukyazi soluk" style="margin:4px 0 0">Sorular derslerin soru havuzuyla orantılı dağıtılır. Süre bitince sınav otomatik biter, sonunda ders bazında analiz gösterilir.</p>' +
-    '<label class="alan"><span>Kapsam</span><div class="cip-grup" id="kapsam"><button class="cip aktif" data-v="gk">Genel Kültür</button><button class="cip" data-v="ak">Askerî Kültür</button><button class="cip" data-v="hepsi">Hepsi</button><button class="cip" data-v="cikmis">Çıkmış tarzı</button></div></label>' +
+    '<label class="alan"><span>Kapsam</span><div class="cip-grup" id="kapsam"><button class="cip aktif" data-v="gk">Genel Kültür</button><button class="cip" data-v="ak">Askerî Kültür</button><button class="cip" data-v="hepsi">Hepsi</button>' + (DB.dersler.cikmis ? '<button class="cip" data-v="cikmis">Çıkmış tarzı</button>' : '') + '</div></label>' +
     '<label class="alan"><span>Soru sayısı</span><div class="cip-grup" id="adet">' + [25, 50, 75, 100].map((n, i) => '<button class="cip' + (i === 1 ? ' aktif' : '') + '" data-v="' + n + '">' + n + '</button>').join('') + '</div></label>' +
     '<label class="alan"><span>Süre (soru başına)</span><div class="cip-grup" id="sure">' + [[45, '45 sn'], [60, '1 dk'], [90, '1,5 dk'], [0, 'Süresiz']].map((x, i) => '<button class="cip' + (i === 1 ? ' aktif' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></label>' +
     '<label class="alan"><span>Yanlış doğruyu götürsün mü?</span><div class="cip-grup" id="ceza">' + [[0, 'Hayır'], [4, '4 yanlış 1 doğru'], [3, '3 yanlış 1 doğru']].map(x => '<button class="cip' + (x[0] === (S.ayar.ceza || 0) ? ' aktif' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></label>' +
