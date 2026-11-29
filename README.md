@@ -2,7 +2,7 @@
 
 Çevrimdışı çalışan, mobil uyumlu sınav hazırlık portalı.
 
-**▶ Portalı aç:** https://serdarza.github.io/karsu-pro/
+**▶ Portalı aç:** https://serdarza.github.io/sinav-pro/
 
 Telefonda linki aç → tarayıcı menüsünden **"Ana ekrana ekle"** → uygulama gibi çalışır, internet olmadan da açılır.
 

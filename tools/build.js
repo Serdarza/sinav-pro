@@ -33,7 +33,7 @@ fs.writeFileSync(path.join(kok, 'manifest.webmanifest'), JSON.stringify({
 }, null, 2));
 fs.writeFileSync(path.join(kok, 'icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b1736"/><rect x="56" y="56" width="400" height="400" rx="90" fill="#2b5cd6"/><path d="M110 300l146-130 146 130-44 15-102-80-102 80z" fill="#fff"/><path d="M196 345l60-44 60 44" stroke="#ffd54a" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 fs.writeFileSync(path.join(kok, 'sw.js'),
-`const C='karsu-pro-${surum}';
+`const C='sinav-pro-${surum}';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon.svg'])));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&!x.startsWith('karsu-ses')).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k));return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));});
