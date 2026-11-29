@@ -10,7 +10,8 @@ Telefonda linki aç → tarayıcı menüsünden **"Ana ekrana ekle"** → uygula
 - 11 ders: Siyasi Tarih I–II, T.C. Tarihi, Uluslararası Hukuk, İdare Hukuku, Anayasa, Güncel Olaylar, İç Hizmet Kanunu ve Yönetmeliği, Disiplin Kanunu, Çıkmış Sorular
 - Konu anlatımı, hap bilgiler, ~3.000 soru, ~1.500 hafıza kartı (aralıklı tekrar), ~900 hafıza tekniği (hikâye, çağrışım, zihin sarayı, sayı-şekil…)
 - Deneme sınavı, yanlışlar, istatistik, sınav tarihine göre çalışma planı ve takvim
-- Sesli dinleme (konu, hap bilgi, hafıza kodları) ve **PDF / Word / TXT yükleyip dinleme**
+- Speechify tarzı sesli dinleme: **doğal Türkçe sesler (Piper: Eren, Dfki – cihazda, internetsiz)**, kelime kelime vurgu, mini oynatıcı
+- **PDF / Word / TXT kütüphanesi**: yükle, kaldığın yerden dinle
 
 İlerleme yalnızca kullanıcının kendi tarayıcısında saklanır; sunucuya veri gönderilmez.
 

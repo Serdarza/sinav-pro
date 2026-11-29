@@ -21,11 +21,22 @@ Kapsam: MSÜ 2025-2026 Hava Harp Enstitüsü KARSU Giriş Sınavı hazırlık do
 Klasörde bulunmayan askerî doktrin/yönergeler (MDK 3-15, Resmî Yazışma, Meslek Etiği, Bilgi ve MEBS Güvenliği, Hv.K. doktrinleri)
 için içerik yalnızca çıkmış sorulardan üretilmiştir; PDF'leri eklenirse aynı yöntemle ders olarak eklenebilir.
 
-## Sesli dinleme
-Konu sayfasında **🎧 Konuyu dinle**, ders sayfasında **Dersi baştan dinle / Kaldığın yerden**. Bir cümleye basılı tut
-(bilgisayarda çift tıkla) → oradan okur. Hız kaydırıcısı 0,5×–2,5× (0,1 adım); hız değişince okuma kaldığı kelimeden sürer. Hap bilgi ve Hafıza Kodları akışlarında "Sesli akış" (eller serbest).
-Ses cihazın Türkçe sesidir; en doğal ses için Edge'de "Microsoft Emel/Ahmet Online (Natural)", Android'de Google,
-iPhone'da "Yelda (Gelişmiş)". Portal en doğal sesi kendisi seçer; Ayarlar → Sesli okuma'dan değiştirilebilir.
+## Sesli dinleme (Speechify tarzı)
+- Konu ve dosya sayfalarında sağ alttaki **Dinle** düğmesi; bir cümleye basılı tut (bilgisayarda çift tıkla) → oradan okur.
+  Okurken bir cümleye dokununca oraya atlar. Okunan cümle hafif, okunan **kelime** belirgin vurgulanır; sayfayı kaydırırsan
+  takip durur, "Okunan yere dön" ile geri gelir.
+- Alttaki **mini oynatıcı** (≈57 px): önceki/oynat/sonraki, başlık, hız düğmesi. Hız düğmesine veya başlığa dokununca
+  küçük panel açılır: hız kaydırıcısı (0,5×–2,5×, 0,1 adım, −/+) ve ses seçimi. Kilit ekranından da kontrol edilir.
+- **Doğal sesler (Piper, cihazda çalışır):** *Eren* (~47 MB) ve *Dfki* (~93 MB). İlk kullanımda bir kez indirilir
+  (onay sorulur), sonra internetsiz çalışır; metin hiçbir sunucuya gönderilmez. Çok çekirdekli cihazlarda iki paralel
+  sentezleyici kullanılır. Yüklenemezse otomatik olarak cihaz sesine geçer. Ayarlar → Sesli okuma'dan ses değiştirilir,
+  indirilen sesler silinebilir.
+- Lisanslar: Piper (MIT), ONNX Runtime (MIT), eSpeak NG (GPL), Dfki sesi DFKI MARY TTS verisi (CC BY-NC-SA 4.0,
+  ticari olmayan kullanım), Eren sesi 99eren99 (Q8: okasi). Model dosyaları Hugging Face'ten, motor cdnjs/jsDelivr'den yüklenir.
+
+## Dosya kütüphanesi (#/dosyalar)
+"Kaldığın yerden devam et" kartı, Dosya yükle (PDF/Word/TXT, bilgisayarda sürükle-bırak) ve Metin yapıştır; her belgede
+ilerleme çubuğu, doğrudan oynat ve ⋯ menüsü (baştan dinle, yeniden adlandır, ilerlemeyi sıfırla, sil).
 
 ## Çalışma planı (#/plan)
 - **Bugün:** günün yeni konuları, vadesi gelen konu tekrarları (okuduktan sonra 1-3-7-14-30-60. gün), kartlar, saat çizelgesi.
