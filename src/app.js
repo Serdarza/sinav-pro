@@ -334,6 +334,37 @@ document.addEventListener('click', e => {
 });
 
 /* ================= ANA SAYFA ================= */
+
+/* ---------- Telefona uygulama olarak yükleme (PWA) ---------- */
+let KURULUM = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); KURULUM = e; });
+addEventListener('appinstalled', () => { KURULUM = null; const k = $('#kurulumKart'); if (k) k.remove(); toast('SINAV PRO telefona yüklendi 🎉'); });
+function uygulamaMi() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function iosMu() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function kurulumHtml(ayar) {
+  if (uygulamaMi() || (!ayar && S.ayar.kurulumGizle)) return '';
+  return '<div class="kurulum-kart" id="' + (ayar ? 'kurulumAyar' : 'kurulumKart') + '"><img class="kk-ik" src="icon-192.png" alt=""><div class="esnek"><b>Telefona uygulama olarak yükle</b><span>Ana ekrandan aç · tam ekran · internetsiz çalışır</span></div>' +
+    '<button class="btn kucuk" data-kur>Yükle</button>' + (ayar ? '' : '<button class="kk-x" id="kurKapat" aria-label="Kapat">✕</button>') + '</div>';
+}
+function kurulumKur() {
+  document.querySelectorAll('[data-kur]').forEach(b => b.onclick = kurulumBaslat);
+  const x = $('#kurKapat'); if (x) x.onclick = () => { S.ayar.kurulumGizle = true; kaydet(); const k = $('#kurulumKart'); if (k) k.remove(); toast('Ayarlar\'dan her zaman yükleyebilirsin'); };
+}
+async function kurulumBaslat() {
+  if (KURULUM) {
+    const e = KURULUM; KURULUM = null;
+    try { await e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') toast('Yükleniyor…'); } catch (er) { }
+    return;
+  }
+  const ios = iosMu(), safari = ios && !/crios|fxios|edgios/i.test(navigator.userAgent);
+  sheetAc('<div class="sheet-ik">📲</div><h3>Uygulama olarak yükle</h3>' + (ios ?
+    '<ol class="kur-adim">' + (safari ? '' : '<li>Bu sayfayı <b>Safari</b> ile aç (iPhone\'da yükleme Safari\'den yapılır).</li>') +
+    '<li>Alttaki <b>Paylaş</b> düğmesine dokun <span class="kur-ik"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span></li>' +
+    '<li>Listeyi kaydır, <b>Ana Ekrana Ekle</b>\'ye dokun.</li><li>Sağ üstte <b>Ekle</b>\'ye dokun.</li></ol>' :
+    '<ol class="kur-adim"><li><b>Chrome</b> (veya Samsung İnternet / Edge) ile aç.</li><li>Sağ üstteki <b>⋮</b> menüsüne dokun.</li><li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>\'yi seç → <b>Yükle</b>.</li></ol>') +
+    '<p>Ana ekranda <b>SINAV PRO</b> simgesi çıkar; uygulama gibi tam ekran açılır. İlerlemen, dosyaların ve indirilen sesler korunur.</p>' +
+    '<button class="btn genis" onclick="this.closest(\'.sheet-arka\').click()">Tamam</button>');
+}
 function sAna() {
   ust('SINAV PRO');
   const toplamSoru = DB.sorular.length, cozulen = Object.keys(S.sorular).filter(id => DB.soruMap[id]).length;
@@ -355,6 +386,7 @@ function sAna() {
   $('#sayfa').innerHTML =
     '<section class="hero"><h2>Hoş geldin, Komutanım 👋</h2><p>Bugün de hedefe bir adım daha. Kısa, net, ezber odaklı çalışma.</p>' +
     '<div class="sayac">' + geri + '<div><b>' + seri() + '</b><span>gün seri 🔥</span></div><div><b>' + bugunSay + '/' + hedef + '</b><span>bugün</span></div></div></section>' +
+    kurulumHtml() +
 
     (() => { const P = planHesapla(), g0 = P.gunler[0], v = vadeliKonular().length, ok = g0.yeni.filter(k => S.okunan[k.id]).length;
       return '<a class="kart plan-ozet" href="#/plan"><div class="po-ik">📅</div><div class="esnek"><b>Bugünün planı</b><span>' +
@@ -383,6 +415,7 @@ function sAna() {
     }).join('') : '') +
 
     '<div class="baslik2">Dersler</div>' + dersListeHtml(true);
+  kurulumKur();
 }
 function hizli(h, b, a, ik, renk) {
   return '<a class="hizli" href="' + h + '"><div class="ik" style="background:' + renk + '1f;color:' + renk + '">' + ik + '</div><b>' + b + '</b><span>' + esc(a) + '</span></a>';
@@ -2408,6 +2441,7 @@ function sAyarlar() {
     '</div><div class="kart" style="margin-top:12px">' +
     '<div class="anahtar"><div><b>Şıkları karıştır</b><div class="kucukyazi soluk">Ezber yerine bilgiyi ölçer</div></div><input type="checkbox" id="aKar" ' + (S.ayar.karistir ? 'checked' : '') + ' style="width:22px;height:22px"></div>' +
     '</div>' +
+    (uygulamaMi() ? '' : '<div class="baslik2">Uygulama</div>' + kurulumHtml(true)) +
     '<div class="baslik2">İlerleme verisi</div><div class="kart"><p class="kucukyazi soluk" style="margin-top:0">İlerlemen bu cihazın tarayıcısında saklanır. Başka cihaza taşımak için dışa aktar / içe aktar kullan.</p>' +
     '<div class="izgara i2"><button class="btn ikincil" id="disa">Dışa aktar</button><button class="btn ikincil" id="ice">İçe aktar</button></div>' +
     '<input type="file" id="iceDosya" accept=".json,application/json" class="gizli">' +
@@ -2418,6 +2452,7 @@ function sAyarlar() {
   $('#aHedef').onchange = e => { S.ayar.hedef = Math.max(10, +e.target.value || 60); kaydet(); toast('Kaydedildi'); };
   $('#aKar').onchange = e => { S.ayar.karistir = e.target.checked; kaydet(); };
   sesAyarKur();
+  kurulumKur();
   document.querySelectorAll('#aTema .cip').forEach(b => b.onclick = e => { e.preventDefault(); S.ayar.tema = b.dataset.v; kaydet(); temaUygula(); sAyarlar(); });
   $('#disa').onclick = () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
