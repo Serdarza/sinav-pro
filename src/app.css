@@ -427,3 +427,26 @@ body.oy-acik .dinle-fab{display:none}
 .dosya-tur.kucuk{font-size:10px;padding:3px 7px}
 .bolum-sec{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237c87a3' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;border-radius:10px;padding:8px 32px 8px 12px;font-size:13.5px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .okuyucu-cubuk{margin-bottom:12px}
+/* ===== Orijinal görünüm (PDF / Word) ===== */
+.gor-sec{display:flex;background:var(--bg3);border-radius:10px;padding:3px;flex-shrink:0}
+.gor-sec button{padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--tx3)}
+.gor-sec button.aktif{background:var(--bg2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.gor-not{flex-shrink:0}
+.bolum-sec.duz{background:none;border:0;padding-left:0;color:var(--tx2)}
+.pdf-alan{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pdf-sayfa{position:relative;width:100%;max-width:860px;background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(16,24,40,.14);overflow:hidden}
+.pdf-sayfa::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1f3f8 25%,#fafbfd 50%,#f1f3f8 75%);background-size:200% 100%;animation:pdfYuk 1.2s linear infinite;z-index:0}
+.pdf-sayfa.hazir::after{display:none}
+@keyframes pdfYuk{to{background-position:-200% 0}}
+.pdf-sayfa canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.pdf-kat{position:absolute;inset:0;z-index:2;-webkit-user-select:none;user-select:none}
+.pdf-no{position:absolute;right:8px;bottom:6px;z-index:3;font-size:11px;font-weight:700;color:#64748b;background:rgba(255,255,255,.85);padding:1px 7px;border-radius:99px}
+.pdf-kat .pdf-c{position:absolute;border-radius:3px;cursor:pointer;-webkit-touch-callout:none;transition:background .15s}
+.pdf-kat .pdf-c.okunuyor{background:rgba(20,184,166,.20)!important;box-shadow:none!important;mix-blend-mode:multiply}
+.pdf-kat .pdf-kelime{position:absolute;border-radius:3px;background:rgba(13,148,136,.45);mix-blend-mode:multiply;pointer-events:none}
+[data-tema="koyu"] .pdf-sayfa{box-shadow:0 2px 14px rgba(0,0,0,.5)}
+.docx-alan{overflow-x:auto}
+.docx-kap .docx-wrapper{background:transparent!important;padding:0!important;align-items:center}
+.docx-kap section.docx{box-shadow:0 2px 14px rgba(16,24,40,.14)!important;margin-bottom:16px!important;border-radius:4px;color:#111}
+.docx-kap .okunuyor{background:rgba(20,184,166,.18)!important;box-shadow:none!important}
+.docx-kap ::highlight(okunan-kelime){background-color:#14b8a6;color:#fff}

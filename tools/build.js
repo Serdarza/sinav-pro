@@ -16,7 +16,7 @@ const data = dosyalar.map(f => '<script>/* ' + f + ' */\ntry{\n' + guvenli(fs.re
 // Gömülü bileşenler (PDF okuyucu pdf.js – Apache 2.0): gzip+base64, yalnızca PDF açılınca çözülür
 const zlib = require('zlib');
 const gom = (id, f) => { const yol = path.join(kok, 'vendor', f); return fs.existsSync(yol) ? '<script type="text/plain" id="' + id + '">' + zlib.gzipSync(fs.readFileSync(yol), { level: 9 }).toString('base64') + '</script>' : ''; };
-const vendor = gom('v-pdf', 'pdf.min.js') + gom('v-pdfw', 'pdf.worker.min.js');
+const vendor = gom('v-pdf', 'pdf.min.js') + gom('v-pdfw', 'pdf.worker.min.js') + gom('v-jszip', 'jszip.min.js') + gom('v-docx', 'docx-preview.min.js');
 const surum = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
 const html = sablon
   .replace('<!--MANIFEST-->', '<link rel="manifest" href="manifest.webmanifest">')

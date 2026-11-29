@@ -11,7 +11,7 @@ Telefonda linki aç → tarayıcı menüsünden **"Ana ekrana ekle"** → uygula
 - Konu anlatımı, hap bilgiler, ~3.000 soru, ~1.500 hafıza kartı (aralıklı tekrar), ~900 hafıza tekniği (hikâye, çağrışım, zihin sarayı, sayı-şekil…)
 - Deneme sınavı, yanlışlar, istatistik, sınav tarihine göre çalışma planı ve takvim
 - Speechify tarzı sesli dinleme: **doğal Türkçe sesler (Piper: Eren, Dfki – cihazda, internetsiz)**, kelime kelime vurgu, mini oynatıcı
-- **PDF / Word / TXT kütüphanesi**: yükle, kaldığın yerden dinle
+- **PDF / Word / TXT kütüphanesi**: belge kendi düzeninde görünür, okunan cümle/kelime üstünde vurgulanır; kaldığın yerden dinle
 
 İlerleme yalnızca kullanıcının kendi tarayıcısında saklanır; sunucuya veri gönderilmez.
 

@@ -37,6 +37,11 @@ için içerik yalnızca çıkmış sorulardan üretilmiştir; PDF'leri eklenirse
 ## Dosya kütüphanesi (#/dosyalar)
 "Kaldığın yerden devam et" kartı, Dosya yükle (PDF/Word/TXT, bilgisayarda sürükle-bırak) ve Metin yapıştır; her belgede
 ilerleme çubuğu, doğrudan oynat ve ⋯ menüsü (baştan dinle, yeniden adlandır, ilerlemeyi sıfırla, sil).
+**Orijinal görünüm:** PDF sayfaları kendi düzeninde (pdf.js ile çizilir, 10'ar sayfalık gruplar), Word belgesi kendi
+biçimiyle (docx-preview) gösterilir; okunan cümle ve kelime belgenin üstünde vurgulanır, cümleye basılı tutunca oradan okur.
+Üstteki "Orijinal / Metin" ile sade metin görünümüne geçilir. Üst/alt bilgi ve sayfa numaraları okunmaz.
+Bu özellikten önce yüklenmiş dosyalar yalnız metin görünümünde açılır (yeniden yüklenirse orijinal görünüm gelir).
+Bileşen lisansları: pdf.js (Apache-2.0), docx-preview (Apache-2.0), JSZip (MIT).
 
 ## Çalışma planı (#/plan)
 - **Bugün:** günün yeni konuları, vadesi gelen konu tekrarları (okuduktan sonra 1-3-7-14-30-60. gün), kartlar, saat çizelgesi.

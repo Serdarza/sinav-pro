@@ -858,15 +858,16 @@ function kelimeleriHazirla(c) {
   return K;
 }
 function kelimeVurgula(oran) {
-  if (!VURGU_VAR) return;
   const c = OKU.cumleler[OKU.i]; if (!c || !c.els.length) return;
+  if (c.kelimeFn) return c.kelimeFn(oran);
+  if (!VURGU_VAR) return;
   if (!c._kel || (c._kel[0] && !c._kel[0].n.isConnected)) c._kel = kelimeleriHazirla(c);
   const K = c._kel; if (!K.length) return;
   let j = 0; while (j + 1 < K.length && K[j + 1].o <= oran) j++;
   if (OKU._kv === OKU.i + ':' + j) return; OKU._kv = OKU.i + ':' + j;
   try { const r = new Range(); r.setStart(K[j].n, K[j].b); r.setEnd(K[j].n, K[j].e); CSS.highlights.set('okunan-kelime', new Highlight(r)); } catch (e) { }
 }
-function kelimeTemizle() { OKU._kv = null; if (VURGU_VAR) CSS.highlights.delete('okunan-kelime'); }
+function kelimeTemizle() { OKU._kv = null; if (VURGU_VAR) CSS.highlights.delete('okunan-kelime'); document.querySelectorAll('.pdf-kelime').forEach(e => e.remove()); }
 
 /* ---------- ortak okuma denetimi ---------- */
 function okuBaslat(cumleler, i, opt) {
@@ -1534,28 +1535,35 @@ async function dosyaIsle(f, durum) {
   const ad = f.name.replace(/\.[^.]+$/, ''), uz = (f.name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
   if (f.size > 80 * 1024 * 1024) throw new Error('Dosya çok büyük (en fazla 80 MB)');
   const buf = await f.arrayBuffer();
-  let P;
-  if (uz === 'pdf' || f.type === 'application/pdf') { durum('PDF bileşeni hazırlanıyor…'); P = await pdfParagraflar(buf, (a, b) => durum('PDF okunuyor: sayfa ' + a + ' / ' + b)); }
+  const ham = uz === 'pdf' || uz === 'docx' || f.type === 'application/pdf' ? buf.slice(0) : null;
+  let P, psay = 0;
+  if (uz === 'pdf' || f.type === 'application/pdf') { durum('PDF bileşeni hazırlanıyor…'); P = await pdfParagraflar(buf, (a, b) => { psay = b; durum('PDF okunuyor: sayfa ' + a + ' / ' + b); }); }
   else if (uz === 'docx') { durum('Word belgesi okunuyor…'); P = await docxParagraflar(buf); }
   else if (['txt', 'md', 'text', 'csv', 'srt'].includes(uz) || /^text\//.test(f.type)) P = metinParagraflar(txtCoz(buf));
   else if (uz === 'doc') throw new Error('Eski .doc biçimi desteklenmiyor. Word\'de "Farklı kaydet → .docx" veya PDF yapıp yükle.');
   else throw new Error('Desteklenen türler: PDF, Word (.docx), TXT');
-  return dosyaKaydet(ad, uz || 'txt', P);
+  return dosyaKaydet(ad, uz === 'pdf' || f.type === 'application/pdf' ? 'pdf' : uz || 'txt', P, ham ? { ham, psay } : null);
 }
-async function dosyaKaydet(ad, tur, P) {
+async function dosyaKaydet(ad, tur, P, ek) {
   P = P.filter(p => p.t && /[\p{L}\d]/u.test(p.t));
   if (!P.length) throw new Error(tur === 'pdf' ? 'Bu PDF\'te okunabilir metin yok (taranmış görüntü olabilir; metin tanıma gerekir).' : 'Dosyada metin bulunamadı');
   const id = 'd' + Date.now().toString(36);
   const kar = P.reduce((a, p) => a + p.t.length, 0);
-  await IDB.koy({ id, ad, tur, P });
-  S.dosyalar[id] = { ad, tur, t: Date.now(), kar, sayfa: sayfalaraBol(P).length, s: 0, c: 0 };
+  await IDB.koy(Object.assign({ id, ad, tur, P }, ek && ek.ham ? { ham: ek.ham } : {}));
+  S.dosyalar[id] = { ad, tur, t: Date.now(), kar, sayfa: sayfalaraBol(P).length, s: 0, c: 0, ham: !!(ek && ek.ham), psay: (ek && ek.psay) || 0 };
   kaydet();
   return id;
 }
 function dinlemeSuresi(kar) { const dk = Math.max(1, Math.round(kar / 14 / 60 / (hizNorm(S.ayar.hiz)))); return dk < 60 ? dk + ' dk' : Math.floor(dk / 60) + ' sa ' + (dk % 60) + ' dk'; }
 const DOSYA_RENK = { pdf: '#e5484d', docx: '#3b82f6', txt: '#64748b', md: '#64748b', yapistir: '#0d9488' };
 function turAd(t) { return t === 'yapistir' ? 'METİN' : t === 'docx' ? 'WORD' : (t || 'txt').toUpperCase(); }
-function dosyaYuzde(m) { return m.sayfa > 1 ? Math.round((m.s + (m.c ? 0.5 : 0)) / m.sayfa * 100) : (m.c ? 50 : 0); }
+function dosyaOrijinalMi(m) { return m.ham && (m.tur === 'pdf' || m.tur === 'docx') && m.gor !== 'metin'; }
+function dosyaYuzde(m) {
+  if (dosyaOrijinalMi(m)) {
+    if (m.tur === 'pdf' && m.psay) { const G = Math.ceil(m.psay / PDF_GRUP); return G > 1 ? Math.round(((m.os || 0) + (m.oc ? 0.5 : 0)) / G * 100) : (m.oc ? 50 : 0); }
+    return m.ocN ? Math.round((m.oc || 0) / m.ocN * 100) : 0;
+  }
+  return m.sayfa > 1 ? Math.round((m.s + (m.c ? 0.5 : 0)) / m.sayfa * 100) : (m.c ? 50 : 0); }
 function zamanOnce(t) {
   if (!t) return ''; const dk = Math.round((Date.now() - t) / 60000);
   return dk < 1 ? 'az önce' : dk < 60 ? dk + ' dk önce' : dk < 1440 ? Math.round(dk / 60) + ' sa önce' : Math.round(dk / 1440) + ' gün önce';
@@ -1563,20 +1571,20 @@ function zamanOnce(t) {
 function sDosyalar() {
   ust('Kütüphane', { geri: '#/' });
   const liste = Object.entries(S.dosyalar).sort((a, b) => (b[1].son || b[1].t) - (a[1].son || a[1].t));
-  const devam = liste.find(([, m]) => m.son && (m.s || m.c));
+  const devam = liste.find(([, m]) => m.son && (m.s || m.c || m.os || m.oc));
   const KABUL = '.pdf,.docx,.txt,.md,.text,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain';
   const kartHtml = ([id, m]) => {
     const y = dosyaYuzde(m);
     return '<div class="kitap" data-id="' + id + '">' +
       '<a class="kitap-kapak" href="#/dosya/' + id + '" style="--r:' + (DOSYA_RENK[m.tur] || '#64748b') + '"><span>' + esc(turAd(m.tur)) + '</span></a>' +
-      '<a class="kitap-b" href="#/dosya/' + id + '"><b>' + esc(m.ad) + '</b><small>' + m.sayfa + ' bölüm · ' + dinlemeSuresi(m.kar) + (y ? ' · %' + y : '') + (m.son ? ' · ' + zamanOnce(m.son) : '') + '</small>' +
+      '<a class="kitap-b" href="#/dosya/' + id + '"><b>' + esc(m.ad) + '</b><small>' + (m.psay ? m.psay + ' sayfa' : m.sayfa + ' bölüm') + ' · ' + dinlemeSuresi(m.kar) + (y ? ' · %' + y : '') + (m.son ? ' · ' + zamanOnce(m.son) : '') + '</small>' +
       '<div class="cubuk ince"><i style="width:' + y + '%"></i></div></a>' +
       '<button class="kitap-oynat" data-oynat="' + id + '" aria-label="Dinle">' + OY_IK.oynat + '</button>' +
       '<button class="kitap-menu" data-menu="' + id + '" aria-label="Seçenekler">⋯</button></div>';
   };
   $('#sayfa').innerHTML =
     (devam ? (() => { const [id, m] = devam, y = dosyaYuzde(m);
-      return '<div class="devam-kart"><div class="dk-ust">Kaldığın yerden devam et</div><b>' + esc(m.ad) + '</b><small>Bölüm ' + (m.s + 1) + ' / ' + m.sayfa + ' · %' + y + ' tamamlandı</small>' +
+      return '<div class="devam-kart"><div class="dk-ust">Kaldığın yerden devam et</div><b>' + esc(m.ad) + '</b><small>' + (dosyaOrijinalMi(m) ? turAd(m.tur) + (m.psay ? ' · ' + m.psay + ' sayfa' : '') : 'Bölüm ' + (m.s + 1) + ' / ' + m.sayfa) + ' · %' + y + ' tamamlandı</small>' +
         '<div class="cubuk ince"><i style="width:' + y + '%"></i></div><button class="dk-oynat" data-oynat="' + id + '">' + OY_IK.oynat + '<span>Dinle</span></button></div>'; })() : '') +
     '<div class="ithal" id="ithal">' +
     '<label class="ithal-tus"><input type="file" id="dosyaSec" accept="' + KABUL + '" multiple hidden><span class="it-ik" style="background:#e3ebff;color:#1d4ed8">⬆</span><b>Dosya yükle</b><small>PDF · Word · TXT</small></label>' +
@@ -1612,20 +1620,232 @@ function sDosyalar() {
       try { const id = await dosyaKaydet(sh.el.querySelector('#yapAd').value.trim() || t.trim().slice(0, 40) + '…', 'yapistir', metinParagraflar(t)); sh.kapat(); location.hash = '#/dosya/' + id + '?dinle=1'; } catch (er) { toast(er.message); }
     };
   };
-  document.querySelectorAll('[data-oynat]').forEach(b => b.onclick = () => { const m = S.dosyalar[b.dataset.oynat]; location.hash = '#/dosya/' + b.dataset.oynat + '?s=' + (m.s || 0) + '&dinle=1' + (m.c ? '&c=' + m.c : ''); });
+  document.querySelectorAll('[data-oynat]').forEach(b => b.onclick = () => { const m = S.dosyalar[b.dataset.oynat]; location.hash = '#/dosya/' + b.dataset.oynat + '?dinle=1&devam=1'; });
   document.querySelectorAll('[data-menu]').forEach(b => b.onclick = () => {
     const id = b.dataset.menu, m = S.dosyalar[id];
     const sh = sheetAc('<h3 style="word-break:break-word">' + esc(m.ad) + '</h3><div class="menu-liste">' +
-      '<button data-e="bas">▶ Baştan dinle</button><button data-e="ad">✏️ Yeniden adlandır</button>' + (m.s || m.c ? '<button data-e="sifir">↺ İlerlemeyi sıfırla</button>' : '') + '<button data-e="sil" class="tehlike-yazi">🗑️ Sil</button></div>');
+      '<button data-e="bas">▶ Baştan dinle</button><button data-e="ad">✏️ Yeniden adlandır</button>' + (m.s || m.c || m.os || m.oc ? '<button data-e="sifir">↺ İlerlemeyi sıfırla</button>' : '') + '<button data-e="sil" class="tehlike-yazi">🗑️ Sil</button></div>');
     sh.el.querySelectorAll('[data-e]').forEach(x => x.onclick = async () => {
       const e = x.dataset.e; sh.kapat();
       if (e === 'bas') location.hash = '#/dosya/' + id + '?s=0&dinle=1';
       else if (e === 'ad') { const y = prompt('Yeni ad', m.ad); if (y && y.trim()) { m.ad = y.trim(); kaydet(); sDosyalar(); } }
-      else if (e === 'sifir') { m.s = 0; m.c = 0; kaydet(); sDosyalar(); }
+      else if (e === 'sifir') { m.s = 0; m.c = 0; m.os = 0; m.oc = 0; kaydet(); sDosyalar(); }
       else if (e === 'sil') { if (!confirm('"' + m.ad + '" silinsin mi?')) return; await IDB.sil(id); delete S.dosyalar[id]; kaydet(); sDosyalar(); }
     });
   });
 }
+/* ---------- Orijinal görünüm (Speechify tarzı): PDF sayfası / Word belgesi kendi düzeninde ---------- */
+const PDF_GRUP = 10;
+function gorunumAl(m, o) { return o && o.ham && (m.tur === 'pdf' || m.tur === 'docx') && m.gor !== 'metin' ? 'orijinal' : 'metin'; }
+function gorSecHtml(m, o) {
+  if (m.tur !== 'pdf' && m.tur !== 'docx') return '';
+  if (!o.ham) return '<span class="kucukyazi soluk gor-not" title="Orijinal görünüm için dosyayı yeniden yükle">Metin</span>';
+  const g = m.gor === 'metin' ? 'metin' : 'orijinal';
+  return '<div class="gor-sec" id="gorSec"><button data-g="orijinal"' + (g === 'orijinal' ? ' class="aktif"' : '') + '>Orijinal</button><button data-g="metin"' + (g === 'metin' ? ' class="aktif"' : '') + '>Metin</button></div>';
+}
+function gorSecKur(id, m) {
+  const g = $('#gorSec'); if (!g) return;
+  g.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    if ((m.gor === 'metin' ? 'metin' : 'orijinal') === b.dataset.g) return;
+    okuDur(); m.gor = b.dataset.g; kaydet(); sDosya(id, {});
+  });
+}
+function betikYukle(ids) {
+  return ids.reduce((z, id) => z.then(() => {
+    if (!betikYukle[id]) {
+      betikYukle[id] = gomuluKod(id).then(kod => new Promise((ok, no) => {
+        const sc = document.createElement('script'); sc.src = URL.createObjectURL(new Blob([kod], { type: 'text/javascript' }));
+        sc.onload = ok; sc.onerror = () => no(new Error('Bileşen yüklenemedi')); document.head.appendChild(sc);
+      }));
+      betikYukle[id].catch(() => { delete betikYukle[id]; });
+    }
+    return betikYukle[id];
+  }), Promise.resolve());
+}
+let PDF_ACIK = null, PDF_IO = null;
+async function pdfAc(id, o) {
+  if (PDF_ACIK && PDF_ACIK.id === id) return PDF_ACIK.doc;
+  const L = await pdfYukle();
+  if (PDF_ACIK) { try { PDF_ACIK.doc.destroy(); } catch (e) { } PDF_ACIK = null; }
+  const doc = await L.getDocument({ data: new Uint8Array(o.ham.slice(0)), isEvalSupported: false }).promise;
+  PDF_ACIK = { id, doc };
+  return doc;
+}
+async function pdfSayfaModeli(doc, p1, p2) {
+  const L = await pdfYukle(), sayfalar = [];
+  for (let p = p1; p <= p2; p++) {
+    const pg = await doc.getPage(p), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
+    const satirlar = []; let sat = null;
+    for (const it of tc.items) {
+      if (!('str' in it)) continue;
+      if (!it.str.trim()) { if (it.hasEOL && sat) sat.eol = true; continue; }
+      const t = L.Util.transform(vp.transform, it.transform);
+      const h = Math.hypot(t[2], t[3]) || Math.abs(it.height) || 10;
+      const og = { s: it.str, x: t[4], y: t[5] - h * 0.86, w: Math.abs(it.width) * vp.scale, h: h * 1.12 };
+      if (!sat || sat.eol || Math.abs(og.y - sat.y) > h * 0.55) { sat = { og: [], y: og.y, h: og.h }; satirlar.push(sat); }
+      sat.og.push(og); sat.h = Math.max(sat.h, og.h);
+      if (it.hasEOL) sat.eol = true;
+    }
+    satirlar.forEach(s => { s.metin = s.og.map(x => x.s).join(' ').replace(/\s+/g, ' ').trim(); });
+    sayfalar.push({ p, pg, vw: vp.width, vh: vp.height, satirlar });
+  }
+  // üst/alt bilgi ve sayfa numaraları okunmasın
+  const say = {}, anahtar = x => x.replace(/\d+/g, '#');
+  const kenar = (sp, s) => s.y < sp.vh * 0.085 || s.y + s.h > sp.vh * 0.915;
+  sayfalar.forEach(sp => { new Set(sp.satirlar.filter(s => kenar(sp, s)).map(s => anahtar(s.metin))).forEach(k => { say[k] = (say[k] || 0) + 1; }); });
+  sayfalar.forEach(sp => sp.satirlar.forEach(s => {
+    if (!kenar(sp, s)) return;
+    if (/^[-–\s]*(\d{1,4}|[ivxlc]{1,6}|Sayfa\s*\d+(\s*\/\s*\d+)?)[-–\s]*$/i.test(s.metin) || (sayfalar.length >= 3 && say[anahtar(s.metin)] >= 2)) s.atla = true;
+  }));
+  return sayfalar;
+}
+function pdfAralik(segs, a, b) {
+  const R = [];
+  for (const g of segs) {
+    const o0 = Math.max(a, g.a), o1 = Math.min(b, g.b); if (o1 <= o0) continue;
+    const n = Math.max(1, g.b - g.a), og = g.og;
+    const x0 = og.x + og.w * (o0 - g.a) / n, x1 = og.x + og.w * (o1 - g.a) / n;
+    const s = R[R.length - 1];
+    if (s && s.sp === g.sp && Math.abs(s.y - og.y) < og.h * 0.5) { const sag = Math.max(s.x + s.w, x1); s.x = Math.min(s.x, x0); s.w = sag - s.x; s.y = Math.min(s.y, og.y); s.h = Math.max(s.h, og.h); }
+    else R.push({ sp: g.sp, x: x0, y: og.y, w: x1 - x0, h: og.h });
+  }
+  return R;
+}
+function pdfKutu(r, sinif) {
+  const d = document.createElement('div'); d.className = sinif;
+  const sp = r.sp, pad = r.h * 0.08;
+  d.style.cssText = 'left:' + ((r.x - pad) / sp.vw * 100) + '%;top:' + ((r.y - pad) / sp.vh * 100) + '%;width:' + ((r.w + 2 * pad) / sp.vw * 100) + '%;height:' + ((r.h + 2 * pad) / sp.vh * 100) + '%';
+  sp.kat.appendChild(d); return d;
+}
+function pdfCumleler(sayfalar, alan) {
+  // sayfa kutuları
+  sayfalar.forEach(sp => {
+    const k = document.createElement('div'); k.className = 'pdf-sayfa'; k.style.aspectRatio = sp.vw + ' / ' + sp.vh;
+    k.innerHTML = '<canvas></canvas><div class="pdf-kat"></div><span class="pdf-no">' + sp.p + '</span>';
+    sp.kutu = k; sp.kat = k.lastChild.previousSibling; alan.appendChild(k);
+  });
+  // paragraflar: metin + konum parçaları
+  const paragraflar = []; let T = '', segs = [], onceki = null;
+  const bitir = () => { if (T.trim()) paragraflar.push({ T, segs }); T = ''; segs = []; };
+  sayfalar.forEach(sp => sp.satirlar.forEach(sat => {
+    if (sat.atla) return;
+    const baslik = baslikMi(sat.metin);
+    if (onceki && (baslik || onceki.baslik || (onceki.sp === sp && sat.y - (onceki.y + onceki.h) > sat.h * 0.75))) bitir();
+    if (T) {
+      if (/[-‐­]$/.test(T) && /^[a-zçğıöşü]/.test(sat.og[0].s)) { T = T.slice(0, -1); if (segs.length) segs[segs.length - 1].b = Math.min(segs[segs.length - 1].b, T.length); }
+      else if (!/\s$/.test(T)) T += ' ';
+    }
+    let son = null;
+    sat.og.forEach(og => {
+      if (son && og.x - (son.x + son.w) > og.h * 0.12 && !/\s$/.test(T) && !/^\s/.test(og.s)) T += ' ';
+      const a = T.length; T += og.s; segs.push({ a, b: T.length, og, sp }); son = og;
+    });
+    onceki = { sp, y: sat.y, h: sat.h, baslik };
+    if (baslik) bitir();
+  }));
+  bitir();
+  // cümleler + dokunma/vurgu kutuları
+  const cumleler = [];
+  paragraflar.forEach(pr => {
+    let ofs = 0;
+    cumleBol(pr.T).forEach(parca => {
+      let a = ofs, b = ofs + parca.length; ofs = b;
+      while (a < b && /\s/.test(pr.T[a])) a++;
+      while (b > a && /\s/.test(pr.T[b - 1])) b--;
+      const metin = pr.T.slice(a, b).replace(/\s+/g, ' ');
+      if (metin.length < 2 || !/[\p{L}\d]/u.test(metin)) return;
+      const i = cumleler.length;
+      const els = pdfAralik(pr.segs, a, b).map(r => { const d = pdfKutu(r, 'pdf-c'); d.dataset.c = i; return d; });
+      let kelimeler = null, sonK = -1;
+      cumleler.push({
+        metin, els,
+        kelimeFn(oran) {
+          if (!kelimeler) { kelimeler = []; const re = /\S+/g, t = pr.T.slice(a, b); let mm; while ((mm = re.exec(t))) kelimeler.push({ a: a + mm.index, b: a + mm.index + mm[0].length, o: mm.index / Math.max(1, t.length) }); }
+          let j = 0; while (j + 1 < kelimeler.length && kelimeler[j + 1].o <= oran) j++;
+          if (j === sonK && document.querySelector('.pdf-kelime')) return; sonK = j;
+          document.querySelectorAll('.pdf-kelime').forEach(e => e.remove());
+          const k = kelimeler[j]; if (k) pdfAralik(pr.segs, k.a, k.b).forEach(r => pdfKutu(r, 'pdf-kelime'));
+        }
+      });
+    });
+  });
+  // sayfaları görünür oldukça çiz
+  if (PDF_IO) PDF_IO.disconnect();
+  const ciz = async sp => {
+    if (sp.cizildi) return; sp.cizildi = true;
+    const cv = sp.kutu.firstChild, w = sp.kutu.clientWidth || 360, olcek = w / sp.vw * Math.min(2, window.devicePixelRatio || 1);
+    const vp = sp.pg.getViewport({ scale: olcek });
+    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    try { await sp.pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; sp.kutu.classList.add('hazir'); } catch (e) { sp.cizildi = false; }
+  };
+  if ('IntersectionObserver' in window) {
+    PDF_IO = new IntersectionObserver(G => G.forEach(g => { if (g.isIntersecting) { const sp = sayfalar.find(x => x.kutu === g.target); if (sp) ciz(sp); } }), { rootMargin: '900px 0px' });
+    sayfalar.forEach(sp => PDF_IO.observe(sp.kutu));
+  } else sayfalar.forEach(ciz);
+  return cumleler;
+}
+async function sDosyaOrijinal(id, q, m, o, hash) {
+  const ustCiz = (secHtml, ilerleme) => '<div class="okuyucu-ust"><span class="dosya-tur kucuk" style="background:' + (DOSYA_RENK[m.tur] || '#64748b') + '">' + esc(turAd(m.tur)) + '</span>' + secHtml + gorSecHtml(m, o) + '</div>' +
+    '<div class="cubuk ince okuyucu-cubuk"><i style="width:' + ilerleme + '%"></i></div>' + (SES_VAR ? ipucuHtml() : '');
+  let cumleler, alan, sn = 0, G = 1, git, baslikEk = '';
+  if (m.tur === 'pdf') {
+    let doc;
+    try { doc = await pdfAc(id, o); } catch (e) { toast('Orijinal görünüm açılamadı, metin görünümüne geçildi'); m.gor = 'metin'; kaydet(); return sDosya(id, q); }
+    if (location.hash !== hash) return;
+    const NP = doc.numPages; G = Math.ceil(NP / PDF_GRUP); m.psay = NP;
+    sn = Math.min(G - 1, Math.max(0, q.s != null ? +q.s : m.os || 0));
+    const p1 = sn * PDF_GRUP + 1, p2 = Math.min(NP, p1 + PDF_GRUP - 1);
+    git = (s, dinle, c) => '#/dosya/' + id + '?s=' + s + (dinle ? '&dinle=1' : '') + (c ? '&c=' + c : '');
+    const sec = G > 1 ? '<select class="bolum-sec" id="sayfaSec" aria-label="Sayfalar">' + Array.from({ length: G }, (_, i) => '<option value="' + i + '"' + (i === sn ? ' selected' : '') + '>Sayfa ' + (i * PDF_GRUP + 1) + '–' + Math.min(NP, (i + 1) * PDF_GRUP) + ' / ' + NP + '</option>').join('') + '</select>'
+      : '<span class="bolum-sec duz">' + NP + ' sayfa</span>';
+    $('#sayfa').innerHTML = ustCiz(sec, (sn + 1) / G * 100) + '<div id="okumaAlan" class="okunabilir pdf-alan"><div class="bos-durum"><span class="donen"></span> Sayfalar hazırlanıyor…</div></div>' +
+      '<div class="satir ara dosya-nav">' + (sn > 0 ? '<a class="btn hayalet kucuk" href="' + git(sn - 1) + '">‹ Önceki sayfalar</a>' : '<span></span>') + (sn < G - 1 ? '<a class="btn kucuk" href="' + git(sn + 1) + '">Sonraki sayfalar ›</a>' : '<span></span>') + '</div>';
+    gorSecKur(id, m);
+    const ss = $('#sayfaSec'); if (ss) ss.onchange = e => { location.hash = git(+e.target.value); };
+    const sayfalar = await pdfSayfaModeli(doc, p1, p2);
+    if (location.hash !== hash) return;
+    alan = $('#okumaAlan'); alan.innerHTML = '';
+    cumleler = pdfCumleler(sayfalar, alan);
+    baslikEk = G > 1 ? ' · s.' + p1 + '–' + p2 : '';
+    if (!cumleler.length) alan.insertAdjacentHTML('afterbegin', '<div class="kucukyazi soluk" style="margin-bottom:8px">Bu sayfalarda okunabilir metin yok.</div>');
+  } else {
+    $('#sayfa').innerHTML = ustCiz('<span class="bolum-sec duz">Word belgesi</span>', m.ocN ? (m.oc || 0) / m.ocN * 100 : 0) + '<div id="okumaAlan" class="okunabilir docx-alan"><div class="bos-durum"><span class="donen"></span> Belge hazırlanıyor…</div></div>';
+    gorSecKur(id, m);
+    try {
+      await betikYukle(['v-jszip', 'v-docx']);
+      const kap = document.createElement('div'); kap.className = 'docx-kap';
+      await window.docx.renderAsync(o.ham.slice(0), kap, null, { className: 'docx', inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: true, renderHeaders: false, renderFooters: false, renderFootnotes: true, renderEndnotes: true, useBase64URL: true, experimental: true });
+      if (location.hash !== hash) return;
+      alan = $('#okumaAlan'); alan.innerHTML = ''; alan.appendChild(kap);
+      const sigdir = () => { const sec = kap.querySelector('section.docx'); if (!sec) return; kap.style.zoom = ''; const z = Math.min(1, (alan.clientWidth) / (sec.offsetWidth + 24)); kap.style.zoom = z.toFixed(3); };
+      sigdir();
+    } catch (e) { console.warn(e); toast('Orijinal görünüm açılamadı, metin görünümüne geçildi'); m.gor = 'metin'; kaydet(); return sDosya(id, q); }
+    cumleler = okumaHazirla(alan, '');
+    m.ocN = cumleler.length;
+    git = (s, dinle, c) => '#/dosya/' + id + '?s=0' + (dinle ? '&dinle=1' : '') + (c ? '&c=' + c : '');
+  }
+  m.os = sn; kaydet();
+  const kayitli = m.os === sn ? m.oc || 0 : 0;
+  const kaldi = !q.dinle && kayitli > 0 && kayitli < cumleler.length - 1;
+  const baslat = i => {
+    OKU.sayfa = alan;
+    okuBaslat(cumleler, i, {
+      baslik: m.ad + baslikEk,
+      kayit: c => { m.os = sn; m.oc = c; kaydet(); },
+      bitince: () => {
+        if (sn < G - 1) { m.os = sn + 1; m.oc = 0; kaydet(); OKU.devamHash = git(sn + 1, true); setTimeout(() => { location.hash = OKU.devamHash; }, 600); }
+        else { m.os = 0; m.oc = 0; kaydet(); vurgula(true); toast('Belge bitti 🎉'); }
+      }
+    });
+  };
+  uzunBasKur(alan, baslat);
+  if (SES_VAR && cumleler.length) {
+    dinleFab(() => (OKU.cumleler.length && OKU.cumleler === cumleler ? (OKU.calisiyor ? okuDuraklat() : okuDevam()) : baslat(kaldi ? kayitli : 0)), kaldi ? 'Devam et' : 'Dinle');
+    if (q.dinle) setTimeout(() => baslat(Math.min(q.c != null ? +q.c : (q.devam ? kayitli : 0), cumleler.length - 1)), 250);
+    else if (kaldi) { const c = cumleler[kayitli]; if (c && c.els[0]) setTimeout(() => c.els[0].scrollIntoView({ block: 'center' }), 300); }
+  }
+}
+
 async function sDosya(id, q) {
   const m = S.dosyalar[id]; if (!m) return (location.hash = '#/dosyalar');
   const hash = location.hash;
@@ -1634,6 +1854,8 @@ async function sDosya(id, q) {
   const o = await IDB.al(id);
   if (location.hash !== hash) return;
   if (!o) { $('#sayfa').innerHTML = '<div class="bos-durum"><b>Dosya içeriği bulunamadı</b>Tarayıcı verisi silinmiş olabilir. Dosyayı yeniden yükle.</div>'; return; }
+  if (PDF_IO) { PDF_IO.disconnect(); PDF_IO = null; }
+  if (gorunumAl(m, o) === 'orijinal') { m.son = Date.now(); return sDosyaOrijinal(id, q, m, o, hash); }
   const sayfalar = sayfalaraBol(o.P), N = sayfalar.length;
   const sn = Math.min(N - 1, Math.max(0, q.s != null ? +q.s : m.s || 0));
   const boyut = [16.5, 18, 19.5][S.ayar.yazi || 0];
@@ -1642,7 +1864,7 @@ async function sDosya(id, q) {
   m.son = Date.now();
   const sure = dinlemeSuresi(sayfalar[sn].reduce((a, p) => a + p.t.length, 0));
   const nav = '<div class="okuyucu-ust"><span class="dosya-tur kucuk" style="background:' + (DOSYA_RENK[m.tur] || '#64748b') + '">' + esc(turAd(m.tur)) + '</span>' +
-    '<select class="bolum-sec" id="sayfaSec" aria-label="Bölüm">' + sayfalar.map((sp, i) => { const b = (sp.find(x => x.h) || sp[0] || { t: '' }).t; return '<option value="' + i + '"' + (i === sn ? ' selected' : '') + '>' + (i + 1) + ' / ' + N + ' · ' + esc(b.slice(0, 34)) + '</option>'; }).join('') + '</select><span class="kucukyazi soluk">~' + sure + '</span></div>' +
+    '<select class="bolum-sec" id="sayfaSec" aria-label="Bölüm">' + sayfalar.map((sp, i) => { const b = (sp.find(x => x.h) || sp[0] || { t: '' }).t; return '<option value="' + i + '"' + (i === sn ? ' selected' : '') + '>' + (i + 1) + ' / ' + N + ' · ' + esc(b.slice(0, 34)) + '</option>'; }).join('') + '</select>' + (o.ham || m.tur === 'pdf' || m.tur === 'docx' ? gorSecHtml(m, o) : '<span class="kucukyazi soluk">~' + sure + '</span>') + '</div>' +
     '<div class="cubuk ince okuyucu-cubuk"><i style="width:' + ((sn + 1) / N * 100) + '%"></i></div>';
   const kaldi = m.s === sn && m.c > 0 && !q.dinle;
   $('#sayfa').innerHTML = nav +
@@ -1651,6 +1873,7 @@ async function sDosya(id, q) {
     sayfalar[sn].map(p => p.h ? '<h3>' + esc(p.t) + '</h3>' : '<p>' + esc(p.t) + '</p>').join('') + '</article></div>' +
     '<div class="satir ara dosya-nav">' + (sn > 0 ? '<a class="btn hayalet kucuk" href="' + git(sn - 1) + '">‹ Önceki bölüm</a>' : '<span></span>') + (sn < N - 1 ? '<a class="btn kucuk" href="' + git(sn + 1) + '">Sonraki bölüm ›</a>' : '<span></span>') + '</div>';
   $('#sayfaSec').onchange = e => { location.hash = git(+e.target.value); };
+  gorSecKur(id, m);
   $('#yaziBtn').onclick = () => { S.ayar.yazi = ((S.ayar.yazi || 0) + 1) % 3; kaydet(); sDosya(id, Object.assign({}, q, { s: sn })); };
   const alan = $('#okumaAlan'), cumleler = okumaHazirla(alan, sn === 0 ? m.ad : '');
   m.s = sn; kaydet();
@@ -1667,7 +1890,7 @@ async function sDosya(id, q) {
   };
   uzunBasKur(alan, baslat);
   if (SES_VAR) dinleFab(() => (OKU.cumleler.length && OKU.cumleler === cumleler ? (OKU.calisiyor ? okuDuraklat() : okuDevam()) : baslat(kaldi ? Math.min(m.c, cumleler.length - 1) : 0)), kaldi ? 'Devam et' : 'Dinle');
-  if (q.dinle && SES_VAR) setTimeout(() => baslat(Math.min(+q.c || 0, cumleler.length - 1)), 250);
+  if (q.dinle && SES_VAR) setTimeout(() => baslat(Math.min(q.c != null ? +q.c : (q.devam && m.s === sn ? m.c || 0 : 0), cumleler.length - 1)), 250);
 }
 
 /* ================= KONU ANLATIMI ================= */
