@@ -22,6 +22,19 @@ const DERS_META = {
   cikmis:               { ad: 'Çıkmış Sorular', alt: '2025 Eylül sınavı + ikiz sorular', kisa: 'ÇS', renk: '#ca8a04', grup: 'ck' }
 };
 const DERS_SIRA = Object.keys(DERS_META);
+// Derslerin orijinal kaynak dosyaları (kaynak/ klasöründe yayınlanır)
+const DERS_KAYNAK = {
+  siyasi1: [{ ad: 'Siyasi Tarih – Birinci Cilt Özet', yazar: 'Doğan Erdoğan', dosya: 'siyasi-tarih-1.pdf' }],
+  siyasi2: [{ ad: 'Siyasi Tarih – İkinci Cilt Özet', yazar: 'Doğan Erdoğan', dosya: 'siyasi-tarih-2.pdf' }],
+  tctarihi: [{ ad: 'Türk İnkılap Tarihi', dosya: 'turk-inkilap-tarihi.pdf' }],
+  uluslararasi: [{ ad: 'Uluslararası Hukuk', dosya: 'uluslararasi-hukuk.pdf' }],
+  anayasa: [{ ad: 'Anayasa Özet', dosya: 'anayasa-ozet.docx' }],
+  idare: [{ ad: 'İdare Hukukuna Giriş', dosya: 'idare-hukukuna-giris.pdf' }],
+  'ichizmet-kanun': [{ ad: 'İç Hizmet Kanunu', dosya: 'ic-hizmet-kanunu.pdf' }],
+  'ichizmet-yonetmelik': [{ ad: 'İç Hizmet Yönetmeliği', dosya: 'ic-hizmet-yonetmeligi.pdf' }],
+  disiplin: [{ ad: 'Disiplin Kanunu', dosya: 'disiplin-kanunu.pdf' }]
+};
+const GUNCEL_KAYNAK = [['T.C. Millî Savunma Bakanlığı (MSB)', 'https://www.msb.gov.tr'], ['Savunma Sanayii Başkanlığı (SSB)', 'https://www.ssb.gov.tr'], ['SavunmaSanayiST', 'https://www.savunmasanayist.com'], ['Defence Turk', 'https://www.defenceturk.net'], ['SavunmaTR', 'https://www.savunmatr.com'], ['Millisavunma.com', 'https://www.millisavunma.com'], ['M5 Dergi', 'https://www.m5dergi.com'], ['Defensehere', 'https://www.defensehere.com/tr']];
 
 /* ================= VERİ ================= */
 const HAM = window.SINAV && window.SINAV._ham ? window.SINAV._ham : [];
@@ -445,6 +458,7 @@ function sDers(id, sekme) {
   const i = dersIstat(d);
   const vadeli = d.kartlar.filter(kartVadeli).length;
   const sek = [['konular', 'Konular'], ['test', 'Test'], ['kartlar', 'Kartlar'], ['hafiza', 'Hafıza'], ['hap', 'Hap Bilgi']];
+  if (DERS_KAYNAK[d.id] || d.id === 'guncel') sek.push(['kaynak', 'Kaynak']);
   let govde = '';
   if (sekme === 'konular') {
     const dn = S.dinle && DB.konuMap[S.dinle.konu] && DB.konuMap[S.dinle.konu].ders === d.id ? S.dinle : null;
@@ -483,6 +497,8 @@ function sDers(id, sekme) {
     govde = d.hafiza.length ? '<a class="btn genis" href="#/hafiza?ders=' + d.id + '" style="margin-bottom:12px;background:#7c3aed">🧠 Hafıza kodu akışını başlat (' + d.hafiza.length + ')</a>' +
       d.konular.filter(k => k.hafiza.length).map(k => '<div class="kart"><b>' + esc(k.baslik) + '</b>' + k.hafiza.map(h => hafizaKutu(h, true)).join('') + '</div>').join('')
       : '<div class="bos-durum"><b>Bu derste hafıza kodu yok</b></div>';
+  } else if (sekme === 'kaynak') {
+    govde = kaynakHtml(d);
   } else {
     govde = '<a class="btn genis" href="#/hap?ders=' + d.id + '" style="margin-bottom:12px">' + IK.hap.replace('<svg', '<svg width="20" height="20"') + ' Hap bilgi akışını başlat</a>' +
       d.konular.filter(k => (k.hap || []).length).map(k => '<div class="kart"><b>' + esc(k.baslik) + '</b><ul class="hap-liste">' + k.hap.map(h => '<li>' + satirIci(h) + '</li>').join('') + '</ul></div>').join('');
@@ -492,6 +508,33 @@ function sDers(id, sekme) {
     '<div class="izgara i3" style="margin-top:14px;gap:8px"><div class="istat"><b>' + i.cozulen + '/' + i.toplam + '</b><span>soru çözüldü</span></div><div class="istat"><b>' + (i.oran === null ? '–' : '%' + i.oran) + '</b><span>başarı</span></div><div class="istat"><b>' + d.konular.filter(k => S.okunan[k.id]).length + '/' + d.konular.length + '</b><span>konu okundu</span></div></div></div>' +
     '<div class="sekme">' + sek.map(([k, a]) => '<button data-sekme="' + k + '" class="' + (k === sekme ? 'aktif' : '') + '">' + a + '</button>').join('') + '</div>' + govde;
   document.querySelectorAll('[data-sekme]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#/ders/' + d.id + '?sekme=' + b.dataset.sekme); rota(); });
+  document.querySelectorAll('[data-kaynak]').forEach(b => b.onclick = () => kaynakAc(d.id, +b.dataset.kaynak, b));
+}
+function kaynakKayit(dersId, i) { const L = DERS_KAYNAK[dersId] || [], k = L[i]; if (!k) return null; const e = Object.entries(S.dosyalar || {}).find(([, m]) => m.kayDosya === k.dosya); return e ? e[0] : null; }
+function kaynakHtml(d) {
+  if (d.id === 'guncel' && !DERS_KAYNAK[d.id]) return '<div class="kutu ipucu">Güncel olaylar konuları aşağıdaki resmî kurum ve savunma sanayii yayınlarından derlenir. Haberin aslını okumak için kaynağa git.</div>' +
+    GUNCEL_KAYNAK.map(([a, u]) => '<a class="konu-oge" href="' + u + '" target="_blank" rel="noopener"><div class="esnek"><b>' + esc(a) + '</b><span class="kucukyazi soluk">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</span></div><span class="etiket pri">Aç ↗</span></a>').join('');
+  return '<div class="kutu ipucu">Dersin hazırlandığı <b>orijinal kaynak</b>. Kendi sayfa düzeniyle açılır; 🎧 sesli dinleyebilir, kaldığın yerden devam edebilirsin.</div>' +
+    '<div class="kart" style="padding:4px">' + DERS_KAYNAK[d.id].map((k, i) => {
+      const tur = /\.docx$/i.test(k.dosya) ? 'docx' : 'pdf', id = kaynakKayit(d.id, i), m = id && S.dosyalar[id], y = m ? dosyaYuzde(m) : 0;
+      return '<div class="kitap"><div class="kitap-kapak" style="--r:' + DOSYA_RENK[tur] + '"><span>' + turAd(tur) + '</span></div><div class="kitap-b"><b>' + esc(k.ad) + '</b><small>' + (k.yazar ? esc(k.yazar) + ' · ' : '') + (m && m.psay ? m.psay + ' sayfa · ' : '') + (m ? '%' + y + ' okundu' : 'Orijinal belge') + '</small>' + (m ? '<div class="cubuk ince"><i style="width:' + y + '%"></i></div>' : '') + '</div>' +
+        '<div class="satir" style="gap:6px"><button class="btn kucuk" data-kaynak="' + i + '">' + (m ? 'Devam et' : 'Aç') + '</button><a class="btn kucuk hayalet" href="kaynak/' + k.dosya + '" download="' + esc(k.ad) + '.' + tur + '" aria-label="İndir">⬇</a></div></div>';
+    }).join('') + '</div>';
+}
+async function kaynakAc(dersId, i, btn) {
+  const k = (DERS_KAYNAK[dersId] || [])[i]; if (!k) return;
+  let id = kaynakKayit(dersId, i);
+  if (id && await IDB.al(id)) { location.hash = '#/dosya/' + id; return; }
+  if (id) { delete S.dosyalar[id]; kaydet(); }
+  const eski = btn.textContent; btn.disabled = true; btn.textContent = 'İndiriliyor…';
+  try {
+    const r = await fetch('kaynak/' + k.dosya); if (!r.ok) throw new Error('Dosya indirilemedi (' + r.status + ')');
+    const b = await r.blob();
+    const f = new File([b], k.ad + (/\.docx$/i.test(k.dosya) ? '.docx' : '.pdf'), { type: b.type || (/\.docx$/i.test(k.dosya) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf') });
+    id = await dosyaIsle(f, msg => { btn.textContent = msg.replace(/^PDF okunuyor: sayfa /, 'Hazırlanıyor ').slice(0, 24); });
+    Object.assign(S.dosyalar[id], { kay: dersId, kayDosya: k.dosya }); kaydet();
+    location.hash = '#/dosya/' + id;
+  } catch (e) { toast(e.message || 'Kaynak açılamadı'); btn.disabled = false; btn.textContent = eski; }
 }
 
 
@@ -1909,7 +1952,7 @@ async function sDosyaOrijinal(id, q, m, o, hash) {
 async function sDosya(id, q) {
   const m = S.dosyalar[id]; if (!m) return (location.hash = '#/dosyalar');
   const hash = location.hash;
-  ust(m.ad, { geri: '#/dosyalar' });
+  ust(m.ad, { geri: m.kay ? '#/ders/' + m.kay + '?sekme=kaynak' : '#/dosyalar' });
   $('#sayfa').innerHTML = '<div class="bos-durum"><span class="donen"></span> Yükleniyor…</div>';
   const o = await IDB.al(id);
   if (location.hash !== hash) return;
@@ -1920,7 +1963,7 @@ async function sDosya(id, q) {
   const sn = Math.min(N - 1, Math.max(0, q.s != null ? +q.s : m.s || 0));
   const boyut = [16.5, 18, 19.5][S.ayar.yazi || 0];
   const git = (s, dinle, c) => '#/dosya/' + id + '?s=' + s + (dinle ? '&dinle=1' : '') + (c ? '&c=' + c : '');
-  ust(m.ad, { geri: '#/dosyalar', sag: '<div class="satir yazi-boyut" style="gap:4px"><button id="yaziBtn" aria-label="Yazı boyutu">A<small>A</small></button></div>' });
+  ust(m.ad, { geri: m.kay ? '#/ders/' + m.kay + '?sekme=kaynak' : '#/dosyalar', sag: '<div class="satir yazi-boyut" style="gap:4px"><button id="yaziBtn" aria-label="Yazı boyutu">A<small>A</small></button></div>' });
   m.son = Date.now();
   const sure = dinlemeSuresi(sayfalar[sn].reduce((a, p) => a + p.t.length, 0));
   const nav = '<div class="okuyucu-ust"><span class="dosya-tur kucuk" style="background:' + (DOSYA_RENK[m.tur] || '#64748b') + '">' + esc(turAd(m.tur)) + '</span>' +
